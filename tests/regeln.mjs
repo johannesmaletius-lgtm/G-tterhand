@@ -54,9 +54,17 @@ test('Kaputte Spielstände werden erkannt', () => {
 });
 console.log(`${n} Tests grün`);
 
-if (process.argv.includes('--sim')) for (const fair of [false, true]) for (const p of [2, 3, 4, 6]) {
-  const N = 200, len = [], win = Array(p).fill(0); let cap = 0;
-  for (let s = 0; s < N; s++) { const g = R.newGame(cfg(p, { fair }), 1000 + s); const t = play(g); len.push(t.reduce((a, b) => a + b)); if (g.over.reason === 'runden') cap++; for (const w of g.over.winners) win[(w - g.start + p) % p] += 1 / g.over.winners.length; }
-  len.sort((a, b) => a - b);
-  console.log(`${fair ? 'zu Ende ' : 'sofort  '} ${p} Plätze: Züge Median ${len[N / 2]}, 90 % ${len[N * .9]}, Rundenlimit ${cap}, Siege nach Sitz ab Start: ${win.map(w => Math.round(w / N * 100) + ' %').join(' ')}`);
+// --sim [Partien] [leicht|normal|schwer] [Limit]
+const at = process.argv.indexOf('--sim');
+if (at > 0) for (const fair of [false, true]) for (const p of [2, 3, 4, 5, 6]) {
+  const N = +process.argv[at + 1] || 200, level = process.argv[at + 2] || 'normal', endAt = +process.argv[at + 3] || 10;
+  const len = [], own = [], win = Array(p).fill(0), pct = x => Math.round(x / N * 100) + ' %'; let cap = 0;
+  for (let s = 0; s < N; s++) {
+    const g = R.newGame(cfg(p, { fair, level, endAt }), 1000 + s), t = play(g);
+    len.push(t.reduce((a, b) => a + b)); own.push(Math.min(...t)); if (g.over.reason === 'runden') cap++;
+    for (const w of g.over.winners) win[(w - g.start + p) % p] += 1 / g.over.winners.length;
+  }
+  for (const a of [len, own]) a.sort((x, y) => x - y);
+  const mid = a => a[Math.floor(N / 2)], soll = N / p, chi = win.reduce((a, w) => a + (w - soll) ** 2 / soll, 0);
+  console.log(`${fair ? 'zu Ende ' : 'sofort  '} ${p} Plätze: Züge Median ${mid(len)}, 90 % ${len[Math.floor(N * .9)]}, je Platz mindestens ${mid(own)}, Rundenlimit ${cap}, Siege nach Sitz ab Start: ${win.map(pct).join(' ')} (Chi² ${chi.toFixed(1)}, ${p - 1} Freiheitsgrade)`);
 }

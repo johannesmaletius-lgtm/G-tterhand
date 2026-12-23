@@ -12,16 +12,20 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
   };
   const act = (p, a) => p.locator(`[data-act="${a}"]:visible`).last().click();
   const data = p => p.evaluate(() => JSON.parse(localStorage.getItem('goetterhand-v1')));
+  // Plätze der Ablage und Stapel, die nicht ganz zu sehen sind
+  const cut = p => p.evaluate(() => { const m = document.querySelector('#mid').getBoundingClientRect(); return [...document.querySelectorAll('#mid .slot, #deck')].filter(e => { const b = e.getBoundingClientRect(); return b.top < m.top - 1 || b.bottom > m.bottom + 1 || b.left < 0 || b.right > innerWidth; }).length; });
+  const only = process.argv[3]; // z. B. experte6
   const shot = async (p, n) => { if (out) await p.screenshot({ path: path.join(out, n + '.png') }); };
   const noScroll = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+  // Maus legt sofort ab, Tippen öffnet erst die Karte: am Handy also immer tap(), click() wäre auch dort eine Maus
+  const legAb = async (p, maus) => { const c = p.locator('#hand .card.can').first(); if (maus) await c.click(); else { await c.tap(); await act(p, 'drop'); } };
   const turn = async (p, maus) => {
     await p.waitForSelector('#deck.can, .res', { timeout: 30000 }); if (await p.locator('.res').count()) return false;
     await p.click('#deck'); await p.waitForSelector('#hand .card.can');
-    const c = p.locator('#hand .card.can').first();
-    if (maus) await c.click(); else { await c.tap(); await act(p, 'drop'); }
-    return true;
+    await legAb(p, maus); return true;
   };
   for (const [w, h, touch] of [[1366, 768, false], [390, 844, true], [320, 640, true]]) {
+    if (only) continue;
     const p = await open(w, h, touch), tag = w + 'px';
     await shot(p, tag + '-titel');
     // Einführung
@@ -47,13 +51,28 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
     await p.reload(); await act(p, 'resume'); assert.equal(await p.locator('#hand').getAttribute('class') + await p.locator('#hand .card').evaluateAll(e => e.map(x => x.dataset.cid).join()), before);
     // Nachfrage vor dem Überschreiben
     await act(p, 'menu'); await act(p, 'home'); await act(p, 'daily'); await p.waitForSelector('[data-act="replace"]'); await p.keyboard.press('Escape'); assert.ok((await data(p)).save, 'Abbrechen behält die alte Partie');
-    await act(p, 'resume'); const c = p.locator('#hand .card.can').first(); await c.click(); if (touch) await act(p, 'drop');
-    for (let i = 0; i < 40 && await turn(p, !touch); i++) if (i === 4) { assert.ok(await noScroll(p), tag + ' scrollt quer'); await shot(p, tag + '-tisch'); }
-    await p.waitForSelector('.why'); await p.waitForTimeout(300); await shot(p, tag + '-ende');
+    await act(p, 'resume'); await legAb(p, !touch);
+    for (let i = 0; i < 40 && await turn(p, !touch); i++) if (i === 1 && !await p.locator('.res').count()) { await p.waitForSelector('#deck.can, .res'); assert.equal(await cut(p), 0, tag + ': Ablage oder Stapel verdeckt'); assert.ok(await noScroll(p), tag + ' scrollt quer'); await shot(p, tag + '-tisch'); }
+    await p.waitForSelector('#layer .darum'); await p.waitForTimeout(300); await shot(p, tag + '-ende');
     let d = await data(p); assert.equal(d.stats.played, 1); assert.equal(d.save, null);
-    await act(p, 'home'); await act(p, 'daily'); while (await turn(p, !touch)); await p.waitForSelector('.why');
+    await act(p, 'home'); await act(p, 'daily'); while (await turn(p, !touch)); await p.waitForSelector('#layer .darum');
     d = await data(p); assert.equal(d.stats.played, 1, 'Tagespartie zählt getrennt'); assert.equal(d.daily.tries, 1);
+    await act(p, 'home');
+    // Letzte Partie wieder öffnen, auch nach dem Neuladen
+    await p.reload(); await shot(p, tag + '-titel2'); await act(p, 'last'); await p.waitForSelector('#layer .darum'); await act(p, 'close'); await act(p, 'menu'); await act(p, 'home');
+    assert.equal((await data(p)).daily.tries, 1, 'Ansehen zählt nicht als Versuch');
     await p.context().close(); console.log('ok', tag);
+  }
+  // Experte zu sechst: keine Zahlen zur Hand bis zum Ende, alles passt auf den Schirm
+  for (const [w, h, touch] of [[1366, 768, false], [768, 1024, true], [390, 844, true], [320, 568, true], [844, 390, true]]) {
+    const p = await open(w, h, touch, { settings: { help: 'experte', speed: 'sofort' } }), tag = `experte6-${w}px`;
+    await act(p, 'setup'); for (let i = 0; i < 3; i++) await act(p, 'seat-add'); await act(p, 'go');
+    for (let i = 0; i < 3; i++) await turn(p, !touch);
+    await p.waitForSelector('#deck.can, .res'); await shot(p, tag);
+    if (!await p.locator('.res').count()) assert.equal(await p.locator('.scorepill, #hand .b-pts, .mid .b-delta, .side .brk').count(), 0, tag + ' zeigt Zahlen');
+    assert.ok(await noScroll(p), tag + ' scrollt quer');
+    assert.equal(await cut(p), 0, tag + ': Ablage oder Stapel verdeckt');
+    while (await turn(p, !touch)); await p.waitForSelector('#layer .darum'); await p.context().close(); console.log('ok', tag);
   }
   // Bekannte Karten am Handy, alter und kaputter Spielstand
   const mk = await open(390, 844, true); await act(mk, 'setup'); await act(mk, 'go'); await mk.waitForFunction(() => { const d = JSON.parse(localStorage.getItem('goetterhand-v1')); return d && d.save; });
@@ -61,7 +80,8 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
   const g = st.save; g.cfg.players[1].name = 'Kassandra'; g.cur = 0; g.phase = 'draw'; g.taken = g.drawn = null; g.known = [[], g.hands[1].slice(0, 3), []]; g.hands[0] = g.hands[0].slice(0, 7); g.log = [];
   const seen = new Set([...g.hands.flat(), ...g.discard, ...g.deck]); // mitten im KI-Zug gespeichert: Hände wieder auf 7 bringen
   if (g.hands.every(h => h.length === 7) && seen.size === 63) {
-    const p = await open(390, 844, true, { save: g, settings: { assist: false } }); await act(p, 'resume'); await act(p, 'known'); assert.equal(await p.locator('#layer .res-cards .card').count(), 3); await shot(p, 'bekannt');
+    const p = await open(390, 844, true, { save: g, settings: { assist: false } }); await act(p, 'resume'); assert.equal((await p.locator('.scorepill').count()), 1, 'alte Einstellung „aus“ behält den Handwert'); await act(p, 'known'); assert.equal(await p.locator('#layer .res-cards .card').count(), 3); await shot(p, 'bekannt');
+    await p.locator('#layer .res-cards .card').first().tap(); await p.waitForSelector('#layer .detail'); await act(p, 'close'); assert.equal(await p.locator('#layer .res-cards .card').count(), 3, 'zurück zu den bekannten Karten');
     assert.equal(await p.evaluate(() => document.querySelector('#app').inert), true); await p.context().close();
     console.log('ok bekannte Karten');
   } else throw Error('Testaufbau');
