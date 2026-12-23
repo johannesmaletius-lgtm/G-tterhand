@@ -65,11 +65,11 @@ Dazu kommt **ein** Farbakzent je Kartentyp, sparsam in Stoff, Licht oder Hinterg
 
 ## Paket A: Probe (5)
 
-- [ ] `poseidon.webp` **Poseidon** (Olympier): kräftiger Mann mit nassem, dunklem Vollbart und Algenkrone, blickt frontal. Hält einen bronzenen Dreizack senkrecht, die drei Zinken neben dem Kopf. Hinter ihm bricht eine hohe Welle.
-- [ ] `athene.webp` **Athene** (Olympier): junge Frau mit wachem Blick, hochgeschobener korinthischer Helm, Brustpanzer über hellem Gewand, Speer. Eine kleine Eule sitzt groß erkennbar auf ihrer Schulter.
-- [ ] `hades.webp` **Hades** (Unterwelt): blasser, ernster Mann mit schwarzem Bart und dunkler Zackenkrone auf einem Thron aus schwarzem Stein. Zweizack in der Hand, violetter Nebel, weiße Asphodelusblüten. Ruhig, nicht teuflisch, keine Hörner, kein Feuer.
-- [ ] `medusa.webp` **Medusa** (Monster): nur Kopf und Schultern, frontal, sehr groß. Schönes, starres Gesicht, hellgrün leuchtende Augen, dichtes Haar aus lebenden Schlangen, die nach allen Seiten ausgreifen.
-- [ ] `leier.webp` **Leier** (Artefakt): eine einzelne antike Leier mit Schildpattkorpus und zwei geschwungenen Hörnern, aufrecht, groß in der Mitte. Saiten glänzen golden. Keine Person, keine Hand.
+- [x] `poseidon.webp` **Poseidon** (Olympier): kräftiger Mann mit nassem, dunklem Vollbart und Algenkrone, blickt frontal. Hält einen bronzenen Dreizack senkrecht, die drei Zinken neben dem Kopf. Hinter ihm bricht eine hohe Welle.
+- [x] `athene.webp` **Athene** (Olympier): junge Frau mit wachem Blick, hochgeschobener korinthischer Helm, Brustpanzer über hellem Gewand, Speer. Eine kleine Eule sitzt groß erkennbar auf ihrer Schulter.
+- [x] `hades.webp` **Hades** (Unterwelt): blasser, ernster Mann mit schwarzem Bart und dunkler Zackenkrone auf einem Thron aus schwarzem Stein. Zweizack in der Hand, violetter Nebel, weiße Asphodelusblüten. Ruhig, nicht teuflisch, keine Hörner, kein Feuer.
+- [x] `medusa.webp` **Medusa** (Monster): nur Kopf und Schultern, frontal, sehr groß. Schönes, starres Gesicht, hellgrün leuchtende Augen, dichtes Haar aus lebenden Schlangen, die nach allen Seiten ausgreifen.
+- [x] `leier.webp` **Leier** (Artefakt): eine einzelne antike Leier mit Schildpattkorpus und zwei geschwungenen Hörnern, aufrecht, groß in der Mitte. Saiten glänzen golden. Keine Person, keine Hand.
 
 ## Paket B: Olympier und Titanen (10)
 
