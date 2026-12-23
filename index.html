@@ -1518,6 +1518,8 @@ function buildDefs() {
   const LEVELS = { leicht: ['Leicht', 'übersieht manches'], normal: ['Normal', 'spielt solide'], schwer: ['Schwer', 'hält Kombo-Karten zurück'] };
   const SPEED = { langsam: 1.5, normal: 1, schnell: .5, sofort: 0 };
   const SPEEDS = [['langsam', 'gemächlich'], ['normal', 'normal'], ['schnell', 'schnell'], ['sofort', 'sofort']];
+  // Mittlere Züge je Platz für 2 bis 6 Plätze, gemessen mit tests/regeln.mjs --sim
+  const TURNS = { 8: [6, 5, 4, 4, 3], 10: [7, 6, 5, 5, 4], 12: [8, 7, 6, 6, 5] };
   const HELP = { lern: ['Einführung', 'Punkte an jeder Karte und auf Wunsch ein erklärter Tipp'], normal: ['Standard', 'dein Handwert; die Vorschau öffnest du selbst'], experte: ['Experte', 'keine Zahlen zur Hand, die Wertung kommt erst am Ende'] };
   const HELPS = Object.entries(HELP).map(([k, v]) => [k, v[0]]);
   const FAN = ['poseidon', 'hera', 'zeus', 'athene', 'hades'];
@@ -1787,8 +1789,8 @@ function buildDefs() {
       ${nh === 0 ? '<p class="hint">Mindestens ein Platz muss mit einem Menschen besetzt sein.</p>' : nh > 1 ? '<p class="hint">Mehrere Menschen: Vor jedem Zug werden die Karten verdeckt, damit ihr das Gerät weiterreichen könnt.</p>' : ''}
       <h3>Regeln und Hilfen</h3>
       <div class="opts">
-        <div class="opt"><span class="lbl">Spielende<small>sobald so viele Karten offen in der Ablage liegen</small></span>${seg('endAt', [[8, '8'], [10, '10 · Standard'], [12, '12']], s.endAt, 'endat')}</div>
-        <div class="opt"><span class="lbl">Letzte Runde<small>„zu Ende“: alle bekommen gleich viele Züge</small></span>${seg('fair', [['0', 'sofort Schluss'], ['1', 'zu Ende']], s.fair ? '1' : '0', 'fair')}</div>
+        <div class="opt"><span class="lbl">Spielende<small>sobald so viele Karten offen liegen; so kommt jede Person etwa ${TURNS[s.endAt || 10][s.players.length - 2]} Mal dran</small></span>${seg('endAt', [[8, '8'], [10, '10 · Standard'], [12, '12']], s.endAt, 'endat')}</div>
+        <div class="opt"><span class="lbl">Letzte Runde<small>„zu Ende“: alle bekommen gleich viele Züge${s.players.length > 3 ? ', wer spät sitzt, ist dabei leicht im Vorteil' : ''}</small></span>${seg('fair', [['0', 'sofort Schluss'], ['1', 'zu Ende']], s.fair ? '1' : '0', 'fair')}</div>
         <div class="opt"><span class="lbl">Hilfe<small>${Object.values(HELP).map(([l, d]) => `${l}: ${d}`).join('<br>')}</small></span>${seg('help', HELPS, st.help)}</div>
         <div class="opt"><span class="lbl">Tempo der Computerzüge</span>${seg('speed', SPEEDS, st.speed)}</div>
       </div>
