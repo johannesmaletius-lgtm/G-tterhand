@@ -106,8 +106,9 @@ input[type=text]:focus{border-color:var(--gold)}
 .tools{display:flex;gap:6px}
 .show-narrow{display:none}
 @media (max-width:1099px){.show-narrow{display:inline-grid}}
-@media (max-width:640px){.brand{display:none}.topbar{padding:6px 10px;gap:6px}.track .lbl span{display:none}.pip{width:8px;height:14px}.tools{gap:4px}.tools .ibtn{width:36px;height:36px}}
-@media (max-width:430px){.track{justify-content:flex-start;gap:7px}.track .lbl{font-size:.8rem}.pips{gap:2px}.pip{width:7px}}
+@media (max-width:640px){.brand{display:none}.topbar{padding:6px 10px;gap:6px}.tools{gap:4px}.tools .ibtn{width:36px;height:36px}}
+.track .slim{display:none}
+@media (max-width:640px){.track{justify-content:flex-start}.track .pips,.track .wide{display:none}.track .slim{display:inline}.track .lbl{display:grid;font-size:.8rem;line-height:1.35}}
 
 .opps{grid-area:opp;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:10px 16px 4px}
 .opp{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 10px;min-width:0;max-width:340px;padding:8px 12px;border-radius:var(--r-md);background:rgba(9,14,32,.62);border:1px solid rgba(255,255,255,.08);transition:box-shadow .3s,border-color .3s}
@@ -121,14 +122,23 @@ input[type=text]:focus{border-color:var(--gold)}
 .known{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
 .kchip{--tc:var(--c-oly);border:0;font-size:.74rem;line-height:1.5;padding:0 8px;border-radius:999px;background:var(--tc);color:#fff9ea;cursor:pointer}
 .kbtn{display:none;grid-column:1/-1;justify-self:start;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(214,170,79,.5);background:none;color:var(--gold-hi);font:inherit;font-size:.8rem;cursor:pointer}
-.track .lbl b{color:var(--gold-hi);font-weight:500}
+.track .lbl b,.track .soon{color:var(--gold-hi);font-weight:500}
 .coach{max-width:52ch;text-align:left}.coach p{margin:0}
 .tut-at{animation:tutat 1.3s ease-in-out infinite alternate}
 @keyframes tutat{from{filter:drop-shadow(0 0 0 rgba(244,216,143,0))}to{filter:drop-shadow(0 0 14px rgba(244,216,143,.95))}}
-.why ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}.why li{display:grid;grid-template-columns:3.2em 1fr;gap:10px;align-items:baseline}
-.why li b{text-align:right;font-family:var(--f-display);font-weight:400;font-size:1.25rem;font-variant-numeric:tabular-nums}.why .eyebrow{margin:0}.why p:last-child{margin:8px 0 0}
+.darum ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}.darum li{display:grid;grid-template-columns:3.2em 1fr;gap:10px;align-items:baseline}
+.darum li b{text-align:right;font-family:var(--f-display);font-weight:400;font-size:1.25rem;font-variant-numeric:tabular-nums}.darum .eyebrow{margin:0}.darum p:last-child{margin:8px 0 0}
 .opp.me{border-style:dashed}
 @media (max-width:640px){.opps{gap:6px;padding:8px 10px 2px}.opp{padding:6px 9px;gap:2px 8px}.opp .coin{width:30px;height:30px;font-size:.95rem}.opp .act{font-size:.78rem}.known{display:none}.kbtn{display:inline-flex}}
+.kbtn.none{display:none}
+/* Handy: alle Gegner in eine Zeile, ab vier nur Name und Knopf, damit der Tisch frei bleibt */
+@media (max-width:640px),(max-height:480px) and (max-width:1099px){.opps{display:grid;grid-template-columns:repeat(var(--on,2),minmax(0,1fr))}.opps[data-n="1"]{justify-content:center;grid-template-columns:minmax(0,240px)}.opp{align-content:start}
+.opps[data-n="3"] .backs,.opps.many .lv,.opps.many .act{display:none}.opps[data-n="3"] .opp{padding:6px 7px}.opps[data-n="3"] .coin{width:24px;height:24px;font-size:.8rem}.opps[data-n="3"] .kbtn{padding:0 8px}
+.opps.many{gap:4px}.opps.many .opp{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:5px 2px;gap:3px}.opps.many .opp>div{max-width:100%}.opps.many .coin{width:26px;height:26px;font-size:.85rem}.opps.many .nm{font-size:.76rem;letter-spacing:0}
+.opps.many .kbtn{display:inline-flex;justify-self:stretch;justify-content:center;min-height:28px;margin:0 2px;padding:0;font-size:.68rem;border-color:rgba(214,170,79,.35)}.opps.many .kbtn.none{color:var(--mist)}}
+/* Handy quer: Gegner und Meldung links, Tisch rechts */
+@media (min-width:641px) and (max-width:1099px) and (max-height:480px){.table{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "opp mid" "status mid" "hand hand"}.topbar{padding:4px 16px}.opps .known{display:none}.opps .kbtn{display:inline-flex}.status{align-content:center;font-size:.92rem}.handzone{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:360px){.topbar{gap:4px;padding:6px 8px}.tools{gap:2px}.tools .ibtn{width:33px;height:33px}.track .lbl{font-size:.74rem}.opp .backs{display:none}.seg{flex-wrap:nowrap}.seg button{padding-left:7px;padding-right:7px;font-size:.84rem}}
 .kbtn:hover{background:rgba(214,170,79,.14)}
 
 .mid{grid-area:mid;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.4vw,30px);padding:8px 16px;overflow:hidden}
@@ -336,7 +346,7 @@ button.chip:hover{filter:brightness(1.15)}
       <div class="fan" id="fan" aria-hidden="true"></div>
       <div class="menu">
         <button class="btn" type="button" data-act="resume" id="btn-resume" hidden>Partie fortsetzen</button>
-        <button class="btn" type="button" data-act="setup">Neues Spiel</button>
+        <button class="btn" type="button" data-act="setup" id="btn-new">Neues Spiel</button>
         <button class="btn ghost" type="button" data-act="daily" id="btn-daily">Partie des Tages</button>
         <button class="btn ghost" type="button" data-act="tut" id="btn-tut">In 2 Zügen lernen</button>
         <button class="btn ghost" type="button" data-act="rules">Regeln</button>
@@ -344,6 +354,7 @@ button.chip:hover{filter:brightness(1.15)}
       </div>
       <p class="hint" id="save-note" hidden>Die gespeicherte Partie ist beschädigt und lässt sich nicht fortsetzen. <button class="btn small ghost" type="button" data-act="drop-save">Verwerfen</button></p>
       <p class="stats" id="stats"></p>
+      <button class="btn small ghost" type="button" data-act="last" id="btn-last" hidden>Letzte Partie ansehen</button>
     </div>
   </section>
 
@@ -706,7 +717,7 @@ const CARDS = [
     p: (h, me) => [je(h.n(ORT, me), -8, 'Ort')] },
   { id: 'sonnenwagen', name: 'Sonnenwagen', types: [NAT], base: 14,
     bonus: '+15, wenn Apollon in der Hand ist; +6 je andere Naturgewalt',
-    penalty: '−10, wenn kein Olympier in der Hand ist (niemand lenkt ihn — Phaethons Sturz)',
+    penalty: '−10, wenn kein Olympier in der Hand ist (niemand lenkt ihn: Phaethons Sturz)',
     b: (h, me) => [wenn(h.has('apollon'), 15, 'mit Apollon'), je(h.n(NAT, me), 6, 'Naturgewalt')],
     p: (h, me) => [wenn(!h.n(OLY, me), -10, 'kein Olympier in der Hand')] },
   { id: 'nyx', name: 'Nyx', types: [NAT], base: 12,
@@ -721,12 +732,12 @@ const CARDS = [
     b: (h, me) => [je(h.n(HELD, me), 10, 'Held')],
     p: (h, me) => [wenn(!h.n(HELD, me), -12, 'kein Held in der Hand')] },
   { id: 'hybris', name: 'Hybris', types: [SCH], base: 20,
-    bonus: '+7 je Karte mit Grundwert ≤ 10 (die schlanke Hand — Demut statt Hochmut)',
+    bonus: '+7 je Karte mit Grundwert ≤ 10 (die schlanke Hand, Demut statt Hochmut)',
     penalty: '−6 je ANDERE Karte mit Grundwert ≥ 24 (Stolz kommt vor dem Fall)',
     b: (h, me) => [je(h.nBase(v => v <= 10, me), 7, 'Karte mit Grundwert ≤ 10')],
     p: (h, me) => [je(h.nBase(v => v >= 24, me), -6, 'Karte mit Grundwert ≥ 24')] },
   { id: 'moiren', name: 'Moiren', types: [SCH], wild: true, base: 14,
-    bonus: 'zählt für die Boni ANDERER Karten als Karte eines Typs deiner Wahl (z. B. Olympier, Monster, Unterwelt …) — die Fäden weben jedes Schicksal',
+    bonus: 'zählt für die Boni ANDERER Karten als Karte eines Typs deiner Wahl (z. B. Olympier, Monster, Unterwelt …); die Fäden weben jedes Schicksal',
     penalty: '−10 je andere Schicksal-Karte (die Fäden verwirren sich)',
     p: (h, me) => [je(h.n(SCH, me), -10, 'Schicksal-Karte')] },
   { id: 'proteus', name: 'Proteus', types: [SCH], wild: true, base: 12,
@@ -735,7 +746,7 @@ const CARDS = [
     p: (h, me) => [wenn(!h.has('meer'), -10, 'ohne Das Meer')] },
   { id: 'pandora', name: 'Pandoras Büchse', types: [SCH], base: 0,
     bonus: 'bereinigt die Strafen ALLER Monster in der Hand (die Übel wüten ungehindert); +7 je Monster',
-    penalty: '−25, wenn kein Monster in der Hand ist (eine leere Büchse — nur Hoffnung bleibt)',
+    penalty: '−25, wenn kein Monster in der Hand ist (eine leere Büchse, nur Hoffnung bleibt)',
     b: (h, me) => [je(h.n(MON, me), 7, 'Monster')],
     p: (h, me) => [wenn(!h.n(MON, me), -25, 'kein Monster in der Hand')],
     clear: t => is(t, MON) },
@@ -1501,13 +1512,13 @@ function buildDefs() {
     [MON]: 'Allein eher schwach, stark im Rudel und in Kombination.',
     [ART]: 'Kleine Grundwerte, die gezielt einzelne Karten verstärken.',
     [ORT]: 'Anker, die einen ganzen Kartentyp verstärken.',
-    [NAT]: 'Blitz, Sturm, Feuer, Sonne und Nacht – verstärken oder schaden.',
+    [NAT]: 'Blitz, Sturm, Feuer, Sonne und Nacht: Sie verstärken oder schaden.',
     [SCH]: 'Sonderkarten, die mit Werten und Regeln spielen.',
   };
   const LEVELS = { leicht: ['Leicht', 'übersieht manches'], normal: ['Normal', 'spielt solide'], schwer: ['Schwer', 'hält Kombo-Karten zurück'] };
   const SPEED = { langsam: 1.5, normal: 1, schnell: .5, sofort: 0 };
   const SPEEDS = [['langsam', 'gemächlich'], ['normal', 'normal'], ['schnell', 'schnell'], ['sofort', 'sofort']];
-  const HELP = { lern: ['Einführung', 'Punkte an jeder Karte und auf Wunsch ein erklärter Tipp'], normal: ['Standard', 'dein Handwert; die Vorschau öffnest du selbst'], experte: ['Experte', 'keine Vorschau, nur Karten und Regeln'] };
+  const HELP = { lern: ['Einführung', 'Punkte an jeder Karte und auf Wunsch ein erklärter Tipp'], normal: ['Standard', 'dein Handwert; die Vorschau öffnest du selbst'], experte: ['Experte', 'keine Zahlen zur Hand, die Wertung kommt erst am Ende'] };
   const HELPS = Object.entries(HELP).map(([k, v]) => [k, v[0]]);
   const FAN = ['poseidon', 'hera', 'zeus', 'athene', 'hades'];
   const MENTIONS = Object.fromEntries(CARDS.map(c => [c.id, CARDS.filter(o => o.id !== c.id && (o.refs.bC.includes(c.id) || o.refs.pC.includes(c.id))).map(o => o.id)]));
@@ -1524,13 +1535,13 @@ function buildDefs() {
 
   // ── Speicher ─────────────────────────────────────────────────────────────
   const store = {
-    data: { settings: { speed: 'normal', help: 'normal', sound: true }, setup: null, daily: null, stats: { played: 0, won: 0, best: 0, sum: 0 }, save: null },
+    data: { settings: { speed: 'normal', help: 'normal', sound: true }, setup: null, daily: null, last: null, stats: { played: 0, won: 0, best: 0, sum: 0 }, save: null },
     load() {
       try {
         const d = JSON.parse(localStorage.getItem(LS) || 'null');
         if (d && typeof d === 'object') this.data = { ...this.data, ...d, settings: { ...this.data.settings, ...(d.settings || {}) }, stats: { ...this.data.stats, ...(d.stats || {}) } };
         const st = this.data.settings; // früher gab es nur Punktevorschau an/aus
-        if (d && d.settings && !d.settings.help && 'assist' in d.settings) st.help = d.settings.assist ? 'lern' : 'experte';
+        if (d && d.settings && !d.settings.help && 'assist' in d.settings) st.help = d.settings.assist ? 'lern' : 'normal'; // „aus“ zeigte den Handwert weiterhin
         delete st.assist;
         if (!HELP[st.help]) st.help = 'normal';
       } catch (e) { /* ohne Speicher weiterspielen */ }
@@ -1543,6 +1554,8 @@ function buildDefs() {
     },
   };
   const assistOn = () => { const h = store.data.settings.help; return h === 'lern' || (h === 'normal' && !!ui.g && ui.peek === ui.g.turn); };
+  const valuesOn = () => store.data.settings.help !== 'experte' || !!ui.tut || (!!ui.g && ui.g.phase === 'end'); // Handwert und Punkte an den Karten
+  const markBest = () => store.data.settings.help === 'lern'; // Standard vergleicht, empfiehlt aber nichts
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const goodSave = () => { const sv = store.data.save; return !!sv && sv.phase !== 'end' && !checkState(sv); };
   const speedK = () => SPEED[store.data.settings.speed] ?? 1;
@@ -1645,7 +1658,7 @@ function buildDefs() {
     const L = [];
     const row = (v, txt) => `<li><span class="v ${v < 0 ? 'neg' : v > 0 ? 'pos' : ''}">${sgn(v)}</span><span>${txt}</span></li>`;
     const note = txt => `<li class="note">${txt}</li>`;
-    if (s.blanked) return `<ul class="lines">${note(`Annulliert durch ${esc(s.blanked)} – die Karte zählt, als läge sie nicht in der Hand.`)}</ul>`;
+    if (s.blanked) return `<ul class="lines">${note(`Annulliert durch ${esc(s.blanked)}. Die Karte zählt, als läge sie nicht in der Hand.`)}</ul>`;
     L.push(`<li><span class="v">${s.base}</span><span>Grundwert${s.doubled ? ` (verdoppelt durch ${esc(s.doubled)})` : ''}</span></li>`);
     if (s.as) L.push(note(`Zählt für die Boni anderer Karten als ${esc(s.as)}.`));
     if (s.copy) L.push(note(`Kopiert den Bonus von ${esc(CARD[s.copy].name)}.`));
@@ -1680,19 +1693,20 @@ function buildDefs() {
       const hand = g.hands[owner];
       if (!hand.includes(id)) return '';
       const whose = isYou(g, owner) ? 'In deiner Hand' : `In der Hand von ${esc(g.cfg.players[owner].name)}`;
-      if (hand.length === HAND_SIZE) return scoreBox(bestResult(hand).S.find(x => x.id === id), whose);
+      if (hand.length === HAND_SIZE) return !valuesOn() ? '' : scoreBox(bestResult(hand).S.find(x => x.id === id), whose);
       if (g.phase === 'discard' && g.cur === owner) {
         if (id === g.taken) return box('Diese Karte hast du gerade aus der Ablage genommen. Sie bleibt bis zu deinem nächsten Zug auf der Hand.');
         if (!assistOn()) return box('Wähle eine Karte zum Ablegen.');
         const v = score(hand.filter(x => x !== id)), best = discardOptions(hand, g.taken)[0].v;
-        return box(`Ablegen → Handwert <span class="big">${v}</span>${v === best ? ' <span class="pos">beste Wahl</span>' : ` <span class="muted">(${sgn(v - best)} zur besten Wahl)</span>`}`);
+        if (!markBest()) return box(`Handwert nach dem Ablegen: <span class="big">${v}</span>`);
+        return box(`Handwert nach dem Ablegen: <span class="big">${v}</span>${v === best ? ' <span class="pos">beste Wahl</span>' : ` <span class="muted">(${sgn(v - best)} zur besten Wahl)</span>`}`);
       }
     }
     if (zone === 'discard' && canAct('draw') && assistOn()) {
       const hand = g.hands[ui.viewer], cur = score(hand), o = discardOptions([...hand, id], id)[0];
-      return box(`Nehmen → bestes Ergebnis <span class="big">${o.v}</span> <span class="${o.v > cur ? 'pos' : o.v < cur ? 'neg' : 'muted'}">(${sgn(o.v - cur)})</span><br><span class="muted">danach ${esc(CARD[o.d].name)} ablegen</span>`);
+      return box(`Bestes Ergebnis nach dem Nehmen: <span class="big">${o.v}</span> <span class="${o.v > cur ? 'pos' : o.v < cur ? 'neg' : 'muted'}">(${sgn(o.v - cur)})</span><br><span class="muted">danach ${esc(CARD[o.d].name)} ablegen</span>`);
     }
-    if (zone === 'known' && owner != null) return box(`Liegt bei ${esc(g.cfg.players[owner].name)} – aus der Ablage genommen, darum für alle sichtbar.`);
+    if (zone === 'known' && owner != null) return box(`Liegt bei ${esc(g.cfg.players[owner].name)}. Aus der Ablage genommen, darum für alle sichtbar.`);
     return '';
   }
   function connectionsHTML(c) {
@@ -1734,7 +1748,9 @@ function buildDefs() {
     $('#save-note').hidden = !bad;
     const dl = store.data.daily, dt = dl && dl.day === today() ? dl : null;
     $('#btn-daily').innerHTML = `Partie des Tages${dt ? ` <small>Bestwert ${dt.best}</small>` : ''}`;
-    $('#btn-tut').className = 'btn' + (store.data.stats.played || goodSave() ? ' ghost' : '');
+    const neu = !store.data.stats.played && !dl && !goodSave(); // wer noch nie gespielt hat, startet mit der Einführung
+    $('#btn-tut').className = 'btn' + (neu ? '' : ' ghost'); $('#btn-new').className = 'btn' + (neu || goodSave() ? ' ghost' : '');
+    const la = store.data.last; $('#btn-last').hidden = !(la && la.phase === 'end' && !checkState(la));
     const st = store.data.stats;
     $('#stats').textContent = st.played ? `${st.played} ${st.played === 1 ? 'Partie' : 'Partien'} · ${st.won} ${st.won === 1 ? 'Sieg' : 'Siege'} · Bestwert ${st.best} · Ø ${Math.round(st.sum / st.played)} Punkte` : '';
   }
@@ -1809,6 +1825,8 @@ function buildDefs() {
     openLayer(`<h2>Laufende Partie ersetzen?</h2><p class="muted">Du hast noch eine Partie in Runde ${roundOf(store.data.save)}. Mit einer neuen geht sie verloren.</p>
       <div class="actions"><button type="button" class="btn ghost" data-act="replace">Neue Partie</button><button type="button" class="btn" data-act="resume">Alte fortsetzen</button></div>`, 'replace', false);
   }
+  // Aus der angesehenen letzten Partie heraus kann noch eine andere laufen
+  function replay() { const g = ui.g, go = () => startGame(g.cfg); closeLayer(true); g.phase === 'end' ? replaceGame(go) : go(); }
   function startDaily() {
     const day = today();
     startGame({ players: [{ name: 'Du', kind: 'human', level: 'normal' }, { name: 'Pythia', kind: 'ai', level: 'normal' }, { name: 'Homer', kind: 'ai', level: 'schwer' }], endAt: 10, fair: true, daily: day }, daySeed(day));
@@ -1908,7 +1926,7 @@ function buildDefs() {
     toast(want === 'deck' ? 'Zieh für die Einführung erst einmal vom Stapel.' : 'Nimm für die Einführung Skylla aus der Ablage.');
     return false;
   };
-  function tutNext() { ui.tut.step++; render(); }
+  function tutNext() { ui.tut.step++; $('#toast').classList.remove('on'); render(); }
   function tutEnd() {
     const now = score(ui.g.hands[0]);
     openLayer(`<p class="eyebrow">Einführung geschafft</p><h2>Von ${ui.tut.from} auf ${now} Punkte</h2>
@@ -1938,9 +1956,9 @@ function buildDefs() {
     const me = selfIdx(g);
     if (!ui.statsDone) {
       ui.statsDone = true;
-      if (g.cfg.daily && me != null) { const d = store.data.daily, same = d && d.day === g.cfg.daily; store.data.daily = { day: g.cfg.daily, best: Math.max(same ? d.best : -999, g.over.scores[me]), tries: (same ? d.tries : 0) + 1 }; }
+      if (g.cfg.daily && me != null) { const d = store.data.daily, same = d && d.day === g.cfg.daily; if (!d || g.cfg.daily >= d.day) store.data.daily = { day: g.cfg.daily, best: Math.max(same ? d.best : -999, g.over.scores[me]), tries: (same ? d.tries : 0) + 1 }; }
       else if (me != null) { const st = store.data.stats; st.played++; if (g.over.winners.includes(me)) st.won++; st.best = Math.max(st.best, g.over.scores[me]); st.sum += g.over.scores[me]; }
-      store.data.save = null; store.save();
+      store.data.save = null; store.data.last = g; store.save();
     }
     render();
     (me == null || g.over.winners.includes(me)) ? sfx.win() : sfx.lose();
@@ -1955,6 +1973,7 @@ function buildDefs() {
     sizeTable();
     $('#track').innerHTML = trackHTML();
     $('#opps').innerHTML = g.cfg.players.map((_, p) => p === ui.viewer || (ui.viewer == null && !hotseat(g) && p === selfIdx(g)) ? '' : oppHTML(p)).join('');
+    const no = $('#opps').childElementCount, op = $('#opps'); op.dataset.n = no; op.classList.toggle('many', no > 3); op.style.setProperty('--on', no);
     $('#mid').innerHTML = midHTML();
     $('#status').innerHTML = statusHTML();
     const h = handHTML(), hand = $('#hand');
@@ -1962,6 +1981,7 @@ function buildDefs() {
     hand.setAttribute('aria-label', ui.viewer == null ? 'Verdeckte Hand' : isYou(g, ui.viewer) ? 'Deine Hand' : `Hand von ${g.cfg.players[ui.viewer].name}`);
     $('#side-score-h').textContent = ui.viewer == null ? 'Wertung' : isYou(g, ui.viewer) ? 'Deine Wertung' : `Wertung: ${g.cfg.players[ui.viewer].name}`;
     $('#side-score').innerHTML = scoreListHTML(ui.viewer == null ? null : g.hands[ui.viewer]);
+    sizeTable(); // die Höhe der Mitte steht erst jetzt fest
     const log = $('#side-log'); log.innerHTML = logHTML(); log.scrollTop = log.scrollHeight;
     if (ui.tut && ui.tut.step < TUT.length && g.cfg.players[g.cur].kind === 'human') { const t = $('#scr-game ' + TUT[ui.tut.step].at); if (t) t.classList.add('tut-at'); }
   }
@@ -1970,7 +1990,8 @@ function buildDefs() {
     let pips = '';
     for (let j = 0; j < n; j++) pips += `<i class="pip${j < k ? ' on' : ''}${j === n - 1 ? ' end' : ''}"></i>`;
     const left = n - k;
-    return `<div class="pips" role="img" aria-label="${k} von ${n} Karten in der Ablage">${pips}</div><span class="lbl">${g.phase === 'end' ? 'Spielende' : last ? `<b>Letzte Runde</b> · noch ${last} ${last === 1 ? 'Zug' : 'Züge'}` : `<span>Runde ${roundOf(g)} · </span>${left <= 2 ? '<b>' : ''}noch ${left}<span> ${left === 1 ? 'Karte' : 'Karten'} bis zum Ende</span>${left <= 2 ? '</b>' : ''}`}</span>`;
+    const rest = last ? `<b>Letzte Runde</b>, noch ${last} ${last === 1 ? 'Zug' : 'Züge'}` : `noch ${left}<span class="wide"> ${left === 1 ? 'Karte' : 'Karten'}</span> bis zum Ende`;
+    return `<div class="pips" role="img" aria-label="${k} von ${n} Karten in der Ablage">${pips}</div><span class="lbl">${g.phase === 'end' ? 'Spielende' : `<span><span class="slim">${k}/${n} · </span>Runde ${roundOf(g)}</span><span class="wide"> · </span><span${left <= 2 && !last ? ' class="soon"' : ''}>${rest}</span>`}</span>`;
   }
   function lastActHTML(p) {
     const g = ui.g;
@@ -1993,7 +2014,7 @@ function buildDefs() {
     return `<div class="opp${g.cur === p && g.phase !== 'end' ? ' active' : ''}" data-opp="${p}">
       <span class="coin${hum ? ' human' : ''}">${esc(initial(pl.name))}</span>
       <div style="min-width:0"><div class="nm">${esc(pl.name)}</div><div class="lv">${hum ? 'Mensch' : 'KI · ' + LEVELS[pl.level][0]}<span class="backs" aria-label="${g.hands[p].length} Karten">${'<i></i>'.repeat(g.hands[p].length)}</span></div></div>
-      <div class="act">${lastActHTML(p)}</div>${known ? `<button type="button" class="kbtn" data-act="known" data-p="${p}" aria-label="Bekannte Karten von ${esc(pl.name)}">Bekannt (${g.known[p].length})</button><div class="known" title="Aus der Ablage genommen – für alle sichtbar">${known}</div>` : ''}</div>`;
+      <div class="act">${lastActHTML(p)}</div><button type="button" class="kbtn${known ? '' : ' none'}" data-act="known" data-p="${p}" aria-label="Bekannte Karten von ${esc(pl.name)}: ${g.known[p].length}">Bekannt ${g.known[p].length}</button>${known ? `<div class="known" title="Aus der Ablage genommen, für alle sichtbar">${known}</div>` : ''}</div>`;
   }
   // In der letzten Runde kann die Ablage über das Limit hinauswachsen
   const slotCount = g => Math.max(g.cfg.endAt, g.discard.length + (lastTurns(g) && g.phase !== 'end' ? 1 : 0));
@@ -2008,11 +2029,11 @@ function buildDefs() {
     for (let j = 0; j < n; j++) {
       const c = g.discard[j];
       if (c) {
-        const badge = assist ? `<span class="badge b-delta${deltas[c] < 0 ? ' neg' : deltas[c] === 0 ? ' zero' : ''}${c === bestC ? ' best' : ''}">${sgn(deltas[c])}</span>` : '';
+        const badge = assist ? `<span class="badge b-delta${deltas[c] < 0 ? ' neg' : deltas[c] === 0 ? ' zero' : ''}${c === bestC && markBest() ? ' best' : ''}">${sgn(deltas[c])}</span>` : '';
         slots += `<div class="slot" data-slot="${j}">${cardHTML(c, { zone: 'discard', interactive: true, cls: canDraw ? 'can' : '', badges: badge })}</div>`;
       } else slots += `<div class="slot${j === g.discard.length ? ' next' : ''}${j === g.cfg.endAt - 1 ? ' end' : ''}" data-slot="${j}">${j === g.cfg.endAt - 1 ? '' : j + 1}</div>`;
     }
-    const deck = backHTML({ cls: 'deck' + (canDraw ? ' can' : ''), attrs: ` id="deck" data-act="deck" role="button" tabindex="${canDraw ? 0 : -1}" aria-label="Nachziehstapel, ${g.deck.length} Karten${canDraw ? ' – ziehen' : ''}"` });
+    const deck = backHTML({ cls: 'deck' + (canDraw ? ' can' : ''), attrs: ` id="deck" data-act="deck" role="button" tabindex="${canDraw ? 0 : -1}" aria-label="Nachziehstapel, ${g.deck.length} Karten${canDraw ? ', ziehen' : ''}"` });
     return `<div class="deckbox">${deck}<span class="cnt">${g.deck.length} im Stapel</span></div><div class="discard" role="group" aria-label="Ablage, ${g.discard.length} von ${g.cfg.endAt}">${slots}</div>`;
   }
   function statusHTML() {
@@ -2034,7 +2055,7 @@ function buildDefs() {
     const v = ui.viewer;
     if (v != null) {
       const hand = g.hands[v];
-      if (hand.length === HAND_SIZE) pill = `<button type="button" class="scorepill" data-act="breakdown" aria-label="Wertung anzeigen"><small>Handwert</small><strong>${score(hand)}</strong></button>`;
+      if (hand.length === HAND_SIZE) pill = !valuesOn() ? '' : `<button type="button" class="scorepill" data-act="breakdown" aria-label="Wertung anzeigen"><small>Handwert</small><strong>${score(hand)}</strong></button>`;
       else if (assistOn()) pill = `<button type="button" class="scorepill" data-act="breakdown" aria-label="Wertung anzeigen"><small>nach bestem Ablegen</small><strong>${discardOptions(hand, g.taken)[0].v}</strong></button>`;
     }
     const help = store.data.settings.help, turn = canAct('draw') || canAct('discard');
@@ -2052,13 +2073,13 @@ function buildDefs() {
     const ids = sortHand(own, mine ? g.drawn : null);
     const discarding = canAct('discard');
     let res = null, opts = null;
-    if (own.length === HAND_SIZE) res = bestResult(own);
+    if (own.length === HAND_SIZE) res = !valuesOn() ? null : bestResult(own);
     else if (discarding && assistOn()) { const all = discardOptions(own, g.taken); opts = { _best: all[0].v }; all.forEach(o => { opts[o.d] = o.v; }); }
     return {
       cls: 'hand', html: ids.map(id => {
         let badges = '', cls = '', base = null;
         if (res) { const s = res.S.find(x => x.id === id); badges += ptsBadge(s); base = s.base; }
-        if (opts && opts[id] != null) badges += `<span class="badge b-delta zero${opts[id] === opts._best ? ' best' : ''}">→ ${opts[id]}</span>`;
+        if (opts && opts[id] != null) badges += `<span class="badge b-delta zero${opts[id] === opts._best && markBest() ? ' best' : ''}">${opts[id]}</span>`;
         if (mine && id === g.drawn && id !== g.taken) badges += '<span class="badge b-new" style="left:50%;right:auto;top:auto;bottom:-.55em;transform:translateX(-50%)">neu</span>';
         if (mine && id === g.taken) { badges += '<span class="badge b-lock">bleibt</span>'; cls = 'locked'; }
         else if (discarding) cls = 'can';
@@ -2068,8 +2089,9 @@ function buildDefs() {
   }
   function scoreListHTML(hand) {
     if (!hand) return '<p class="muted">Die Karten sind verdeckt.</p>';
+    if (!valuesOn()) return '<p class="muted">Hilfe „Experte“: Die Wertung siehst du nach der Partie.</p>';
     if (hand.length !== HAND_SIZE) {
-      if (!assistOn()) return '<p class="muted">Lege eine Karte ab – danach steht hier die Wertung.</p>';
+      if (!assistOn()) return '<p class="muted">Lege eine Karte ab, danach steht hier die Wertung.</p>';
       const opts = discardOptions(hand, ui.g.taken);
       return `<p class="muted" style="margin:0 0 6px">Handwert, je nachdem was du ablegst:</p><div class="brk">${opts.map(o => `<div class="brk-row"><div class="nm"><i class="dot" style="--tc:var(--c-${TKEY[CARD[o.d].types[0]]})"></i><span>${esc(CARD[o.d].name)} ablegen</span></div><span class="v">${o.v}</span></div>`).join('')}</div>`;
     }
@@ -2092,7 +2114,7 @@ function buildDefs() {
       case 'deck': return `${nm(e.p)} ${vb(g, e.p, 'ziehst', 'zieht')} vom Stapel${isYou(g, e.p) || g.phase === 'end' ? ': ' + cn(e.c) : ''}.`;
       case 'take': return `${nm(e.p)} ${vb(g, e.p, 'nimmst', 'nimmt')} ${cn(e.c)} aus der Ablage.`;
       case 'discard': return `${nm(e.p)} ${vb(g, e.p, 'legst', 'legt')} ${cn(e.c)} ab.`;
-      case 'end': return e.reason === 'ablage' ? `Die ${g.cfg.endAt}. Karte liegt in der Ablage – das Spiel endet.` : 'Rundenlimit erreicht – das Spiel endet.';
+      case 'end': return e.reason === 'ablage' ? `Die ${g.cfg.endAt}. Karte liegt in der Ablage, das Spiel endet.` : 'Rundenlimit erreicht, das Spiel endet.';
     }
     return '';
   }
@@ -2101,6 +2123,10 @@ function buildDefs() {
     if (o.winners.length > 1) return `Gleichstand: ${listJoin(o.winners.map(k => nameOf(g, k)))} teilen sich den Sieg mit ${top} Punkten.`;
     if (o.winners[0] === me) return `Du gewinnst mit ${top} Punkten!`;
     return `${g.cfg.players[o.winners[0]].name} gewinnt mit ${top} Punkten.`;
+  }
+  function knownHTML(p) {
+    const g = ui.g, cards = g.known[p].map(id => cardHTML(id, { zone: 'known', owner: p, interactive: true })).join('');
+    return `<h2>Bekannt von ${esc(g.cfg.players[p].name)}</h2><p class="muted">Zuletzt: ${lastActHTML(p)}</p>${cards ? `<p class="muted">Diese Karten wurden offen aus der Ablage genommen.</p><div class="res-cards">${cards}</div>` : '<p>Noch keine Karte offen aus der Ablage genommen.</p>'}`;
   }
   // Kurz erklärt, warum die Partie so ausging: für dich, am geteilten Gerät für die Siegerhand
   function whyHTML() {
@@ -2114,8 +2140,8 @@ function buildDefs() {
     li.push(pens[0] ? `<li><b class="neg">${sgn(pens[0].v)}</b><span>Teuerste Strafe: ${nm(pens[0].id)}, ${esc(pens[0].why)}</span></li>` : '<li><b class="pos">0</b><span>Keine Strafe auf der Hand geblieben</span></li>');
     const rest = o.scores.filter((_, k) => k !== p), top = Math.max(...rest), d = o.scores[p] - top;
     li.push(`<li><b class="${d < 0 ? 'neg' : 'pos'}">${sgn(d)}</b><span>${d < 0 ? 'Rückstand auf Platz 1' : d ? 'Vorsprung auf die nächste Hand' : 'Gleichauf mit der besten anderen Hand'}</span></li>`);
-    const dl = g.cfg.daily && store.data.daily;
-    return `<div class="box why"><p class="eyebrow">${me != null ? 'Darum ging es bei dir so aus' : `Die Hand von ${esc(nameOf(g, p))}`}</p><ul>${li.join('')}</ul>${dl ? `<p class="muted">Partie des Tages, ${dl.tries}. Versuch · dein Bestwert ${dl.best}</p>` : ''}</div>`;
+    const dl = g.cfg.daily && store.data.daily && store.data.daily.day === g.cfg.daily && store.data.daily;
+    return `<div class="box darum"><p class="eyebrow">${me != null ? 'Darum ging es bei dir so aus' : `Die Hand von ${esc(nameOf(g, p))}`}</p><ul>${li.join('')}</ul>${dl ? `<p class="muted">Partie des Tages, ${dl.tries}. Versuch · dein Bestwert ${dl.best}</p>` : ''}</div>`;
   }
   function endHTML(still) {
     const g = ui.g, o = g.over;
@@ -2131,7 +2157,7 @@ function buildDefs() {
       <p class="muted">Tippe auf eine Karte, um zu sehen, wie ihre Punkte zustande kommen.</p>${whyHTML()}<div class="results">${rows}</div>
       <div class="actions"><button type="button" class="btn ghost" data-act="home">Hauptmenü</button><span class="rowbtns"><button type="button" class="btn ghost" data-act="setup">Anders besetzen</button><button type="button" class="btn" data-act="again">${g.cfg.daily ? 'Gleiche Karten nochmal' : 'Revanche'}</button></span></div>`;
   }
-  const curtainHTML = () => { const pl = ui.g.cfg.players[ui.g.cur]; return `<div class="curtain"><p class="eyebrow">Nächster Zug</p><span class="coin human">${esc(initial(pl.name))}</span><h2>${esc(pl.name)} ist dran</h2><p class="muted">Reiche das Gerät weiter. Die anderen schauen bitte weg, bis die Karten wieder verdeckt sind.</p><button type="button" class="btn" data-act="reveal">Ich bin ${esc(pl.name)} – Karten zeigen</button><button type="button" class="btn small ghost" data-act="home">Pause – zum Hauptmenü</button></div>`; };
+  const curtainHTML = () => { const pl = ui.g.cfg.players[ui.g.cur]; return `<div class="curtain"><p class="eyebrow">Nächster Zug</p><span class="coin human">${esc(initial(pl.name))}</span><h2>${esc(pl.name)} ist dran</h2><p class="muted">Reiche das Gerät weiter. Die anderen schauen bitte weg, bis die Karten wieder verdeckt sind.</p><button type="button" class="btn" data-act="reveal">Ich bin ${esc(pl.name)} · Karten zeigen</button><button type="button" class="btn small ghost" data-act="home">Pause, zum Hauptmenü</button></div>`; };
   function menuHTML() {
     const s = store.data.settings;
     return `<h2>Menü</h2><div class="opts" style="margin:14px 0 6px">
@@ -2148,7 +2174,7 @@ function buildDefs() {
       <h3>Aufbau</h3><p>Alle 63 Karten werden gemischt, jede Person erhält sieben. Der Rest ist der verdeckte Stapel. Die Ablage ist zu Beginn leer.</p>
       <h3>Ein Zug</h3><ol><li><b>Ziehen:</b> die oberste Karte vom Stapel <em>oder</em> eine beliebige offene Karte aus der Ablage.</li>
       <li><b>Ablegen:</b> eine Karte offen in die Ablage. Eine gerade aus der Ablage genommene Karte darf nicht sofort zurück.</li></ol>
-      <h3>Spielende</h3><p>Sobald die 10. Karte in der Ablage liegt, endet das Spiel sofort (einstellbar: 8, 10 oder 12). Wer aus der Ablage nimmt, legt zwar eine Karte ab, die Ablage wächst aber nicht – das zögert das Ende hinaus. Mit „Letzte Runde zu Ende“ spielen danach noch alle bis zum Ende der laufenden Runde, so hat jede Person gleich viele Züge.</p>
+      <h3>Spielende</h3><p>Sobald die 10. Karte in der Ablage liegt, endet das Spiel sofort (einstellbar: 8, 10 oder 12). Wer aus der Ablage nimmt, legt zwar eine Karte ab, die Ablage wächst aber nicht. Das zögert das Ende hinaus. Mit „Letzte Runde zu Ende“ spielen danach noch alle bis zum Ende der laufenden Runde, so hat jede Person gleich viele Züge.</p>
       <h3>Wertung</h3><p>Jede Karte zählt <b>Grundwert + Bonus − Strafe</b>; die Summe ist der Handwert. Alle Wahlmöglichkeiten (Moiren, Proteus, Kronos, Thanatos, Ambrosia) trifft das Spiel automatisch so, dass die Hand den höchsten Wert erreicht. Bei Gleichstand teilen sich die Beteiligten den Sieg.</p>
       <h3>Begriffe</h3><dl>
       <dt>je X</dt><dd>für jede Karte des Typs X in deiner Hand; „andere“ heißt: die Karte selbst zählt nicht mit.</dd>
@@ -2156,21 +2182,21 @@ function buildDefs() {
       <dt>annulliert</dt><dd>Die Karte zählt, als läge sie nicht in der Hand: kein Wert, kein Typ, keine Effekte.</dd>
       <dt>Bonus annulliert</dt><dd>Nur der Bonus entfällt; Grundwert, Typ und Strafe bleiben.</dd>
       <dt>bereinigt</dt><dd>Die Strafe der betroffenen Karte entfällt ganz.</dd>
-      <dt>Olympier-Strafe</dt><dd>eine Strafe, die durch Olympier ausgelöst wird – etwa bei Kronos, Prometheus, Hades und Styx.</dd>
+      <dt>Olympier-Strafe</dt><dd>eine Strafe, die durch Olympier ausgelöst wird, etwa bei Kronos, Prometheus, Hades und Styx.</dd>
       <dt>Wild</dt><dd>Die Moiren zählen bei den <em>Boni</em> anderer Karten als ein Typ deiner Wahl (nicht bei Strafen). Proteus kopiert den Bonus einer anderen Handkarte.</dd></dl>
       <h3>Auflösungsreihenfolge</h3><ol>
       <li>Wild-Karten wählen: Moiren-Typ, Proteus-Kopie.</li>
-      <li>Annullieren: Zeus annulliert Kronos; danach verschlingt Kronos – falls noch im Spiel – einen Olympier.</li>
+      <li>Annullieren: Zeus annulliert Kronos; danach verschlingt Kronos, falls noch im Spiel, einen Olympier.</li>
       <li>Bereinigen: betroffene Strafen fallen weg.</li>
       <li>Medusa und das Trojanische Pferd annullieren Boni, sofern ihre Strafe nicht bereinigt wurde.</li>
       <li>Thanatos annulliert die Boni eines Helden.</li>
-      <li>Ambrosia verdoppelt einen Grundwert – dieselbe Karte höchstens einmal.</li>
+      <li>Ambrosia verdoppelt einen Grundwert, dieselbe Karte höchstens einmal.</li>
       <li>Alle Boni und Strafen zusammenzählen.</li></ol>
       <h3>Kartentypen</h3></div><div class="types">${types}</div><div class="prose">
       <h3>Tipps</h3><ul>
-      <li>Alles, was du ablegst, liegt offen – achte darauf, was du den anderen anbietest.</li>
+      <li>Alles, was du ablegst, liegt offen. Achte darauf, was du den anderen anbietest.</li>
       <li>Karten, die jemand aus der Ablage genommen hat, stehen unter dem Namen dieser Person. So siehst du, was gesammelt wird.</li>
-      <li>Im Menü wählst du die Hilfe: Einführung zeigt an jeder Karte, wie sich dein Handwert ändert, Standard erst auf Knopfdruck, Experte gar nicht.</li></ul>
+      <li>Im Menü wählst du die Hilfe: Einführung zeigt an jeder Karte, wie sich dein Handwert ändert, Standard erst auf Knopfdruck. Experte zeigt auch deinen Handwert erst am Ende.</li></ul>
       <p class="muted">Mechanik nach dem Vorbild von „Fantastische Reiche“; Kartenset „Griechische Mythologie“ v3 mit eigenen Karten und Werten.</p></div>`;
   }
 
@@ -2192,7 +2218,7 @@ function buildDefs() {
     const tray = h.map(id => cardHTML(id, { zone: 'calc', interactive: true })).join('');
     const sum = h.length
       ? `<span>Handwert <strong style="font-family:var(--f-display);font-weight:400;font-size:1.5rem;color:var(--gold-hi)">${bestResult(h).total}</strong> <span class="muted">· ${h.length} von 7 Karten</span></span><span class="rowbtns"><button type="button" class="btn small ghost" data-act="calc-why">Aufschlüsselung</button><button type="button" class="btn small ghost" data-act="calc-clear">Leeren</button></span>`
-      : '<span class="muted">Tippe bis zu sieben Karten an – zum Beispiel, um eine echte Partie am Tisch auszuwerten.</span>';
+      : '<span class="muted">Tippe bis zu sieben Karten an, zum Beispiel um eine echte Partie am Tisch auszuwerten.</span>';
     return `<div class="calc" id="calc"><div class="tray">${tray}</div><div class="sum">${sum}</div></div>`;
   }
   function lexHTML() {
@@ -2235,7 +2261,7 @@ function buildDefs() {
     if (ui.layer === 'tut' && !force) return goHome();
     if (!force && ui.stack.length) {
       const st = ui.stack.pop();
-      const html = st.kind === 'lex' ? lexHTML() : st.kind === 'end' ? endHTML(true) : st.kind === 'detail' ? detailHTML(...st.args) : st.kind === 'rules' ? rulesHTML() : null;
+      const html = st.kind === 'lex' ? lexHTML() : st.kind === 'end' ? endHTML(true) : st.kind === 'detail' ? detailHTML(...st.args) : st.kind === 'rules' ? rulesHTML() : st.kind === 'known' ? knownHTML(...st.args) : null;
       if (html) { openLayer(html, st.kind, st.wide, 'restore', st.args); $('#layer .sheet').scrollTop = st.scroll; return; }
     }
     ui.stack = [];
@@ -2256,11 +2282,11 @@ function buildDefs() {
     const tbl = $('#table'); if (!tbl || $('#scr-game').hidden) return;
     const W = innerWidth >= 1100 ? tbl.clientWidth - 340 : tbl.clientWidth, H = tbl.clientHeight;
     const narrow = W < 700, gap = narrow ? 6 : 10;
-    const hw = Math.max(52, Math.floor(narrow ? Math.min(108, (W - 32 - 3 * gap) / 4, (H * .36 - gap) / (2 * 1.397)) : Math.min(150, (W - 32 - 7 * gap) / 8, H * .27 / 1.397)));
+    const hw = Math.max(52, Math.floor(narrow ? Math.min(108, (W - 32 - 3 * gap) / 4, (H * (H < 620 ? .32 : .36) - gap) / (2 * 1.397)) : Math.min(150, (W - 32 - 7 * gap) / 8, H * .27 / 1.397)));
     tbl.style.setProperty('--hw', hw + 'px'); tbl.style.setProperty('--hg', gap + 'px'); tbl.style.setProperty('--dg', gap + 'px');
     const n = ui.g ? slotCount(ui.g) : 10, cols = n > 10 ? 6 : 5, rows = Math.max(2, Math.ceil(n / cols));
     const mid = $('#mid'), mh = mid.clientHeight - 16, mw = mid.clientWidth - 32;
-    const dw = Math.max(38, Math.floor(Math.min(122, (mw - cols * gap - (narrow ? 10 : 30)) / (cols + 1), (mh - (rows - 1) * gap - 22) / (rows * 1.397))));
+    const dw = Math.max(cols > 5 ? 33 : 38, Math.floor(Math.min(122, (mw - cols * gap - (narrow ? 10 : 30)) / (cols + 1), (mh - (rows - 1) * gap - 22) / (rows * 1.397))));
     tbl.style.setProperty('--dcols', cols);
     tbl.style.setProperty('--dw', dw + 'px');
   }
@@ -2394,6 +2420,7 @@ function buildDefs() {
       case 'home': goHome(); break;
       case 'go': goFromSetup(); break;
       case 'kind': case 'lvl': case 'seat-del': case 'seat-add': case 'endat': case 'fair': setupAct(k, el); break;
+      case 'last': ui.token++; ui.g = store.data.last; ui.tut = null; ui.busy = false; ui.curtain = false; ui.statsDone = true; ui.viewer = hotseat(ui.g) ? null : selfIdx(ui.g); show('game'); render(); openLayer(endHTML(true), 'end'); break;
       case 'daily': replaceGame(startDaily); break;
       case 'replace': { const go = ui.pending; ui.pending = null; closeLayer(true); if (go) go(); break; }
       case 'tut': startTut(); break;
@@ -2401,7 +2428,7 @@ function buildDefs() {
       case 'drop-save': store.data.save = null; store.save(); renderTitle(); break;
       case 'peek': ui.peek = ui.peek === ui.g.turn ? 0 : ui.g.turn; render(); break;
       case 'tip': if (canAct('draw') || canAct('discard')) openLayer(`<p class="eyebrow">Tipp</p>${tipHTML()}<div class="actions"><span></span><button type="button" class="btn" data-act="close">Alles klar</button></div>`, 'tip', false); break;
-      case 'known': { const p = +el.dataset.p; openLayer(`<h2>Bekannt von ${esc(ui.g.cfg.players[p].name)}</h2><p class="muted">Diese Karten wurden offen aus der Ablage genommen.</p><div class="res-cards">${ui.g.known[p].map(id => cardHTML(id, { zone: 'known', owner: p, interactive: true })).join('')}</div>`, 'known', false); break; }
+      case 'known': openLayer(knownHTML(+el.dataset.p), 'known', false, 'replace', [+el.dataset.p]); break;
       case 'rules': openLayer(rulesHTML(), 'rules'); break;
       case 'lexicon': openLayer(lexHTML(), 'lex'); break;
       case 'close': closeLayer(); break;
@@ -2414,10 +2441,10 @@ function buildDefs() {
       case 'sound': setOpt('sound', store.data.settings.sound ? '0' : '1'); break;
       case 'restart':
         if (ui.tut) startTut();
-        else if (el.dataset.armed) { closeLayer(true); startGame(ui.g.cfg); }
+        else if (el.dataset.armed) replay();
         else { el.dataset.armed = '1'; el.textContent = 'Wirklich neu mischen?'; }
         break;
-      case 'again': closeLayer(true); startGame(ui.g.cfg); break;
+      case 'again': replay(); break;
       case 'log': if (ui.g) openLayer(`<h2>Chronik</h2>${logHTML()}`, 'log', false); break;
       case 'breakdown': openBreakdown(); break;
       case 'lexf': ui.lex.type = el.dataset.v; $$('#layer .filters button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === ui.lex.type))); refreshLex(); break;
