@@ -109,13 +109,13 @@ Dazu kommt **ein** Farbakzent je Kartentyp, sparsam in Stoff, Licht oder Hinterg
 
 ## Paket E: Monster (7)
 
-- [ ] `minotaurus.webp` **Minotaurus** (Monster): massiger Mann mit Stierkopf, frontal, breite Hörner, Dampf aus den Nüstern. Dunkle Steinwände. Kopf und Hörner vollständig im sichtbaren Streifen.
-- [ ] `hydra.webp` **Hydra** (Monster): sumpfgrünes Schlangenwesen mit genau sieben Köpfen, die fächerförmig aus einem Leib wachsen. Köpfe klar getrennt vor hellem Nebel.
-- [ ] `chimaera.webp` **Chimära** (Monster): Löwe im Dreiviertelprofil, aus dem Rücken wächst ein Ziegenkopf, der Schwanz endet in einem Schlangenkopf. Der Löwe speit Feuer. Alle drei Köpfe im sichtbaren Streifen.
-- [ ] `skylla.webp` **Skylla** (Monster): Ungeheuer in einer Meeresklippe, sechs lange Hälse mit Hundeköpfen schießen aus einer Felshöhle über tosendem Wasser. Kein Frauenkörper.
-- [ ] `sphinx.webp` **Sphinx** (Monster): sitzende Löwin mit Flügeln und dem Kopf einer Frau, griechisch, nicht ägyptisch, ohne Kopftuch. Rätselhafter Blick zum Betrachter, Felsen vor Dämmerung.
-- [ ] `zyklop.webp` **Zyklop** (Monster): riesiger bärtiger Kopf und Schultern, genau ein großes Auge mittig über der Nase, keine weiteren Augen oder Augenhöhlen. Höhle, Feuerschein von der Seite.
-- [ ] `pegasus.webp` **Pegasus** (Monster): weißes Pferd mit zwei weit geöffneten Flügeln, steigt aus den Wolken, Kopf und Flügel im sichtbaren Streifen. Kein Reiter, kein Horn.
+- [x] `minotaurus.webp` **Minotaurus** (Monster): massiger Mann mit Stierkopf, frontal, breite Hörner, Dampf aus den Nüstern. Dunkle Steinwände. Kopf und Hörner vollständig im sichtbaren Streifen.
+- [x] `hydra.webp` **Hydra** (Monster): sumpfgrünes Schlangenwesen mit genau sieben Köpfen, die fächerförmig aus einem Leib wachsen. Köpfe klar getrennt vor hellem Nebel.
+- [x] `chimaera.webp` **Chimära** (Monster): Löwe im Dreiviertelprofil, aus dem Rücken wächst ein Ziegenkopf, der Schwanz endet in einem Schlangenkopf. Der Löwe speit Feuer. Alle drei Köpfe im sichtbaren Streifen.
+- [x] `skylla.webp` **Skylla** (Monster): Ungeheuer in einer Meeresklippe, sechs lange Hälse mit Hundeköpfen schießen aus einer Felshöhle über tosendem Wasser. Kein Frauenkörper.
+- [x] `sphinx.webp` **Sphinx** (Monster): sitzende Löwin mit Flügeln und dem Kopf einer Frau, griechisch, nicht ägyptisch, ohne Kopftuch. Rätselhafter Blick zum Betrachter, Felsen vor Dämmerung.
+- [x] `zyklop.webp` **Zyklop** (Monster): riesiger bärtiger Kopf und Schultern, genau ein großes Auge mittig über der Nase, keine weiteren Augen oder Augenhöhlen. Höhle, Feuerschein von der Seite.
+- [x] `pegasus.webp` **Pegasus** (Monster): weißes Pferd mit zwei weit geöffneten Flügeln, steigt aus den Wolken, Kopf und Flügel im sichtbaren Streifen. Kein Reiter, kein Horn.
 
 ## Paket F: Artefakte (8)
 
