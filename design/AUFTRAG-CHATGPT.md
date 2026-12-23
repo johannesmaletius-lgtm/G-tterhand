@@ -130,24 +130,24 @@ Dazu kommt **ein** Farbakzent je Kartentyp, sparsam in Stoff, Licht oder Hinterg
 
 ## Paket G: Orte, Naturgewalten, Schicksal (14)
 
-- [ ] `olymp.webp` **Olymp** (Ort): schneebedeckter Gipfel über den Wolken, darauf ein heller Säulentempel, goldener Lichtstrahl. Der Tempel ist groß genug, um klein noch erkennbar zu sein.
-- [ ] `labyrinth.webp` **Labyrinth** (Ort): steinernes Labyrinth schräg von oben, klare Gänge füllen das Bild, in der Mitte ein schwarzer Schacht. Keine Figuren.
-- [ ] `troja.webp` **Troja** (Ort): mächtige Stadtmauer mit zwei Türmen und hohem Tor im Abendlicht, Rauchsäulen dahinter. Kein Holzpferd.
-- [ ] `meer.webp` **Das Meer** (Ort): weite tiefblaue See mit ruhiger Dünung, zwei Delfine springen groß in der Bildmitte, heller Horizont. Friedlich, ohne Schiff. Gegenstück zum Sturm.
-- [ ] `blitz.webp` **Blitz** (Naturgewalt): ein einziger gewaltiger, verzweigter Blitz schlägt aus schwarzen Wolken in einen Berg. Kein Gegenstand, keine Person.
-- [ ] `sturm.webp` **Sturm** (Naturgewalt): wirbelnde Gewitterwolken, peitschender Regen, haushohe Wellen, darin ein winziges Segelschiff in Schräglage. Kein Blitz, der hat eine eigene Karte.
-- [ ] `feuer.webp` **Feuer** (Naturgewalt): eine große lodernde Flamme füllt das Bild, orange und gelb vor Schwarz, tiefblauer Kern am Grund. Keine Fackel, keine Hand.
-- [ ] `sonnenwagen.webp` **Sonnenwagen** (Naturgewalt): goldener Streitwagen mit vier weißen Pferden bricht durch die Wolken, die Sonne als flammende Scheibe direkt dahinter. Kein Lenker zu erkennen.
-- [ ] `nyx.webp` **Nyx** (Naturgewalt): die Nacht selbst: riesige verhüllte Frauengestalt aus tiefblauem Himmel, der Mantel voller Sterne breitet sich über schlafendes Land. Einzige Naturgewalt mit Figur.
-- [ ] `orakel.webp` **Delphisches Orakel** (Schicksal): verschleierte Priesterin auf einem hohen bronzenen Dreifuß, Lorbeerzweig in der Hand, Rauch steigt aus einem Felsspalt.
-- [ ] `hybris.webp` **Hybris** (Schicksal): eine große goldene Krone, gesprungen und gekippt, stürzt durch dunkle Wolken, Edelsteine lösen sich. Keine Person.
-- [ ] `moiren.webp` **Moiren** (Schicksal): drei verhüllte Frauen nebeneinander, jung, reif und alt. Die erste spinnt, die zweite misst, die dritte hält die Schere an denselben goldenen Faden. Drei Köpfe im sichtbaren Streifen.
-- [ ] `proteus.webp` **Proteus** (Schicksal): alter Meergreis mitten in der Verwandlung: das Gesicht menschlich, der Bart wird zu Wasser, die Schulter zu Löwenmähne, der Arm zu Schlangenleib.
-- [ ] `pandora.webp` **Pandoras Büchse** (Schicksal): großer verzierter Tonkrug mit angehobenem Deckel, dunkle Schwaden mit angedeuteten Fratzen quellen heraus, am Rand ein einzelnes kleines helles Licht: die Hoffnung. Keine Person.
+- [x] `olymp.webp` **Olymp** (Ort): schneebedeckter Gipfel über den Wolken, darauf ein heller Säulentempel, goldener Lichtstrahl. Der Tempel ist groß genug, um klein noch erkennbar zu sein.
+- [x] `labyrinth.webp` **Labyrinth** (Ort): steinernes Labyrinth schräg von oben, klare Gänge füllen das Bild, in der Mitte ein schwarzer Schacht. Keine Figuren.
+- [x] `troja.webp` **Troja** (Ort): mächtige Stadtmauer mit zwei Türmen und hohem Tor im Abendlicht, Rauchsäulen dahinter. Kein Holzpferd.
+- [x] `meer.webp` **Das Meer** (Ort): weite tiefblaue See mit ruhiger Dünung, zwei Delfine springen groß in der Bildmitte, heller Horizont. Friedlich, ohne Schiff. Gegenstück zum Sturm.
+- [x] `blitz.webp` **Blitz** (Naturgewalt): ein einziger gewaltiger, verzweigter Blitz schlägt aus schwarzen Wolken in einen Berg. Kein Gegenstand, keine Person.
+- [x] `sturm.webp` **Sturm** (Naturgewalt): wirbelnde Gewitterwolken, peitschender Regen, haushohe Wellen, darin ein winziges Segelschiff in Schräglage. Kein Blitz, der hat eine eigene Karte.
+- [x] `feuer.webp` **Feuer** (Naturgewalt): eine große lodernde Flamme füllt das Bild, orange und gelb vor Schwarz, tiefblauer Kern am Grund. Keine Fackel, keine Hand.
+- [x] `sonnenwagen.webp` **Sonnenwagen** (Naturgewalt): goldener Streitwagen mit vier weißen Pferden bricht durch die Wolken, die Sonne als flammende Scheibe direkt dahinter. Kein Lenker zu erkennen.
+- [x] `nyx.webp` **Nyx** (Naturgewalt): die Nacht selbst: riesige verhüllte Frauengestalt aus tiefblauem Himmel, der Mantel voller Sterne breitet sich über schlafendes Land. Einzige Naturgewalt mit Figur.
+- [x] `orakel.webp` **Delphisches Orakel** (Schicksal): verschleierte Priesterin auf einem hohen bronzenen Dreifuß, Lorbeerzweig in der Hand, Rauch steigt aus einem Felsspalt.
+- [x] `hybris.webp` **Hybris** (Schicksal): eine große goldene Krone, gesprungen und gekippt, stürzt durch dunkle Wolken, Edelsteine lösen sich. Keine Person.
+- [x] `moiren.webp` **Moiren** (Schicksal): drei verhüllte Frauen nebeneinander, jung, reif und alt. Die erste spinnt, die zweite misst, die dritte hält die Schere an denselben goldenen Faden. Drei Köpfe im sichtbaren Streifen.
+- [x] `proteus.webp` **Proteus** (Schicksal): alter Meergreis mitten in der Verwandlung: das Gesicht menschlich, der Bart wird zu Wasser, die Schulter zu Löwenmähne, der Arm zu Schlangenleib.
+- [x] `pandora.webp` **Pandoras Büchse** (Schicksal): großer verzierter Tonkrug mit angehobenem Deckel, dunkle Schwaden mit angedeuteten Fratzen quellen heraus, am Rand ein einzelnes kleines helles Licht: die Hoffnung. Keine Person.
 
 ## Fertig, wenn
 
-- [ ] alle 61 Dateien mit genau diesen Namen in `bilder/` liegen,
-- [ ] `python3 design/bilder-pruefen.py` keine Fehler meldet,
-- [ ] jedes Bild neben Zeus und Hera wie aus derselben Hand aussieht,
-- [ ] jedes Motiv bei 80 × 80 Pixeln erkennbar ist.
+- [x] alle 61 Dateien mit genau diesen Namen in `bilder/` liegen,
+- [x] `python3 design/bilder-pruefen.py` keine Fehler meldet,
+- [x] jedes Bild neben Zeus und Hera wie aus derselben Hand aussieht,
+- [x] jedes Motiv bei 80 × 80 Pixeln erkennbar ist.
