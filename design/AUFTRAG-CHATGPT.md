@@ -119,14 +119,14 @@ Dazu kommt **ein** Farbakzent je Kartentyp, sparsam in Stoff, Licht oder Hinterg
 
 ## Paket F: Artefakte (8)
 
-- [ ] `blitzbuendel.webp` **Blitzbündel** (Artefakt): goldene geschmiedete Waffe des Zeus, an beiden Enden in gezackte Spitzen gespalten, in der Mitte mit rotem Leder umwickelt, liegt schräg auf dunklem Stein. Kleine Funken. Ein Gegenstand, kein Wetter.
-- [ ] `vlies.webp` **Goldenes Vlies** (Artefakt): leuchtend goldenes Widderfell mit Kopf und gedrehten Hörnern über einem Eichenast. Im Hintergrund schwach der schlafende Drache.
-- [ ] `faden.webp` **Ariadnes Faden** (Artefakt): großes Knäuel aus leuchtend rotem Garn auf Steinboden, der Faden läuft in einen dunklen Gang. Keine Person.
-- [ ] `pfeil.webp` **Pfeil des Paris** (Artefakt): ein einzelner Pfeil mit Bronzespitze und roter Befiederung, groß und diagonal, daneben eine lederne Sandale mit Fersenriemen auf Stein. Keine Person, kein Fuß.
-- [ ] `fluegel.webp` **Flügel** (Artefakt): das leere Flügelpaar des Dädalus auf einer Werkbank, Federn, Wachs, Lederriemen, Holzgestell, ruhiges Fensterlicht. Keine Person, keine Sonne.
-- [ ] `loewenfell.webp` **Löwenfell** (Artefakt): das Fell des Nemeischen Löwen über einem Felsblock, mächtiger Löwenkopf mit Mähne nach vorn. Keine Person.
-- [ ] `ambrosia.webp` **Ambrosia** (Artefakt): flache goldene Schale mit zwei Henkeln, gefüllt mit honigfarbenem, leuchtendem Trank, zarter goldener Dampf, daneben einige Früchte.
-- [ ] `pferd.webp` **Trojanisches Pferd** (Artefakt): riesiges Pferd aus Holzbalken auf Rädern, im Profil, bei Nacht am Strand. Eine kleine Luke im Bauch steht offen, warmes Licht dringt heraus. Die Stadt nicht zeigen.
+- [x] `blitzbuendel.webp` **Blitzbündel** (Artefakt): goldene geschmiedete Waffe des Zeus, an beiden Enden in gezackte Spitzen gespalten, in der Mitte mit rotem Leder umwickelt, liegt schräg auf dunklem Stein. Kleine Funken. Ein Gegenstand, kein Wetter.
+- [x] `vlies.webp` **Goldenes Vlies** (Artefakt): leuchtend goldenes Widderfell mit Kopf und gedrehten Hörnern über einem Eichenast. Im Hintergrund schwach der schlafende Drache.
+- [x] `faden.webp` **Ariadnes Faden** (Artefakt): großes Knäuel aus leuchtend rotem Garn auf Steinboden, der Faden läuft in einen dunklen Gang. Keine Person.
+- [x] `pfeil.webp` **Pfeil des Paris** (Artefakt): ein einzelner Pfeil mit Bronzespitze und roter Befiederung, groß und diagonal, daneben eine lederne Sandale mit Fersenriemen auf Stein. Keine Person, kein Fuß.
+- [x] `fluegel.webp` **Flügel** (Artefakt): das leere Flügelpaar des Dädalus auf einer Werkbank, Federn, Wachs, Lederriemen, Holzgestell, ruhiges Fensterlicht. Keine Person, keine Sonne.
+- [x] `loewenfell.webp` **Löwenfell** (Artefakt): das Fell des Nemeischen Löwen über einem Felsblock, mächtiger Löwenkopf mit Mähne nach vorn. Keine Person.
+- [x] `ambrosia.webp` **Ambrosia** (Artefakt): flache goldene Schale mit zwei Henkeln, gefüllt mit honigfarbenem, leuchtendem Trank, zarter goldener Dampf, daneben einige Früchte.
+- [x] `pferd.webp` **Trojanisches Pferd** (Artefakt): riesiges Pferd aus Holzbalken auf Rädern, im Profil, bei Nacht am Strand. Eine kleine Luke im Bauch steht offen, warmes Licht dringt heraus. Die Stadt nicht zeigen.
 
 ## Paket G: Orte, Naturgewalten, Schicksal (14)
 
