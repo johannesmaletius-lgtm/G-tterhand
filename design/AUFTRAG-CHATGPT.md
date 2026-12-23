@@ -73,16 +73,16 @@ Dazu kommt **ein** Farbakzent je Kartentyp, sparsam in Stoff, Licht oder Hinterg
 
 ## Paket B: Olympier und Titanen (10)
 
-- [ ] `ares.webp` **Ares** (Olympier): grimmiger Krieger in Bronzerüstung, korinthischer Helm mit rotem Rosshaarbusch, Gesicht im Schatten des Helms, Speer schräg vor dem Körper. Rauch eines Schlachtfelds. Athene trägt den Helm hochgeschoben, er trägt ihn geschlossen.
-- [ ] `aphrodite.webp` **Aphrodite** (Olympier): Frau mit langem goldblondem Haar und Perlen, vollständig in fließendes helles Gewand gehüllt, vor einer riesigen, aufgefächerten Muschelschale. Zwei weiße Tauben. Meer im Abendlicht.
-- [ ] `apollon.webp` **Apollon** (Olympier): bartloser junger Mann mit Lorbeerkranz, goldene Kithara im Arm. Die Sonnenscheibe steht als großer Strahlenkranz direkt hinter dem Kopf.
-- [ ] `artemis.webp` **Artemis** (Olympier): Jägerin mit gespanntem Bogen im Profil, Haar zurückgebunden, kurzer Chiton. Große Mondsichel hinter ihr, Kopf eines Hirsches neben ihr, Nachtwald.
-- [ ] `hephaistos.webp` **Hephaistos** (Olympier): breiter, bärtiger Schmied mit Lederschürze, hebt den Hammer über einen Amboss mit glühendem Metall. Funken und Glut beleuchten sein Gesicht von unten.
-- [ ] `kronos.webp` **Kronos** (Titan): riesenhafter alter Mann mit wildem grauem Bart, große gebogene Sichel über der Schulter, Augen im Schatten. Hinter ihm Sterne und glühender Fels. Kein verschlungenes Kind zeigen.
-- [ ] `atlas.webp` **Atlas** (Titan): gewaltiger Mann, gebeugt, trägt die dunkle Himmelskugel mit goldenen Sternbildern auf Schultern und Händen. Kugel und Gesicht liegen beide im sichtbaren Streifen. Kleine Berge zu seinen Füßen.
-- [ ] `prometheus.webp` **Prometheus** (Titan): bärtiger Mann, hebt einen brennenden Fenchelstängel als Fackel. Eine gerissene Kette hängt an seinem Handgelenk. Fels des Kaukasus, die Flamme ist die hellste Stelle.
-- [ ] `gaia.webp` **Gaia** (Titan): ruhiges, riesiges Frauengesicht und Schultern, die aus einem bewaldeten Hügel herauswachsen. Haar aus Laub, Wurzeln und Blüten, Augen offen.
-- [ ] `themis.webp` **Themis** (Titan): strenge Frau mit offenen Augen, ohne Augenbinde, hält eine große bronzene Balkenwaage auf Kopfhöhe. Beide Waagschalen im sichtbaren Streifen.
+- [x] `ares.webp` **Ares** (Olympier): grimmiger Krieger in Bronzerüstung, korinthischer Helm mit rotem Rosshaarbusch, Gesicht im Schatten des Helms, Speer schräg vor dem Körper. Rauch eines Schlachtfelds. Athene trägt den Helm hochgeschoben, er trägt ihn geschlossen.
+- [x] `aphrodite.webp` **Aphrodite** (Olympier): Frau mit langem goldblondem Haar und Perlen, vollständig in fließendes helles Gewand gehüllt, vor einer riesigen, aufgefächerten Muschelschale. Zwei weiße Tauben. Meer im Abendlicht.
+- [x] `apollon.webp` **Apollon** (Olympier): bartloser junger Mann mit Lorbeerkranz, goldene Kithara im Arm. Die Sonnenscheibe steht als großer Strahlenkranz direkt hinter dem Kopf.
+- [x] `artemis.webp` **Artemis** (Olympier): Jägerin mit gespanntem Bogen im Profil, Haar zurückgebunden, kurzer Chiton. Große Mondsichel hinter ihr, Kopf eines Hirsches neben ihr, Nachtwald.
+- [x] `hephaistos.webp` **Hephaistos** (Olympier): breiter, bärtiger Schmied mit Lederschürze, hebt den Hammer über einen Amboss mit glühendem Metall. Funken und Glut beleuchten sein Gesicht von unten.
+- [x] `kronos.webp` **Kronos** (Titan): riesenhafter alter Mann mit wildem grauem Bart, große gebogene Sichel über der Schulter, Augen im Schatten. Hinter ihm Sterne und glühender Fels. Kein verschlungenes Kind zeigen.
+- [x] `atlas.webp` **Atlas** (Titan): gewaltiger Mann, gebeugt, trägt die dunkle Himmelskugel mit goldenen Sternbildern auf Schultern und Händen. Kugel und Gesicht liegen beide im sichtbaren Streifen. Kleine Berge zu seinen Füßen.
+- [x] `prometheus.webp` **Prometheus** (Titan): bärtiger Mann, hebt einen brennenden Fenchelstängel als Fackel. Eine gerissene Kette hängt an seinem Handgelenk. Fels des Kaukasus, die Flamme ist die hellste Stelle.
+- [x] `gaia.webp` **Gaia** (Titan): ruhiges, riesiges Frauengesicht und Schultern, die aus einem bewaldeten Hügel herauswachsen. Haar aus Laub, Wurzeln und Blüten, Augen offen.
+- [x] `themis.webp` **Themis** (Titan): strenge Frau mit offenen Augen, ohne Augenbinde, hält eine große bronzene Balkenwaage auf Kopfhöhe. Beide Waagschalen im sichtbaren Streifen.
 
 ## Paket C: Unterwelt und Zauberinnen (8)
 
