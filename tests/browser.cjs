@@ -14,6 +14,13 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
   const data = p => p.evaluate(() => JSON.parse(localStorage.getItem('goetterhand-v1')));
   // Plätze der Ablage und Stapel, die nicht ganz zu sehen sind
   const cut = p => p.evaluate(() => { const m = document.querySelector('#mid').getBoundingClientRect(); return [...document.querySelectorAll('#mid .slot, #deck')].filter(e => { const b = e.getBoundingClientRect(); return b.top < m.top - 1 || b.bottom > m.bottom + 1 || b.left < 0 || b.right > innerWidth; }).length; });
+  // Gegner, Tisch, Meldung und Hand dürfen sich nicht überdecken
+  const overlap = p => p.evaluate(() => {
+    const box = s => { const r = [...document.querySelectorAll(s)].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()); return r.length && { t: Math.min(...r.map(x => x.top)), b: Math.max(...r.map(x => x.bottom)), l: Math.min(...r.map(x => x.left)), r: Math.max(...r.map(x => x.right)) }; };
+    const z = Object.entries({ Gegner: '.opp', Tisch: '#mid .slot, #deck, #mid .cnt', Meldung: '#status > *', Hand: '#hand .card' }).map(([n, s]) => [n, box(s)]).filter(x => x[1]);
+    return z.flatMap(([n, a], i) => z.slice(i + 1).filter(([, b]) => Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1 && Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1).map(([m]) => n + '/' + m)).join(', ');
+  });
+  const passt = async (p, tag) => { assert.equal(await cut(p), 0, tag + ': Ablage oder Stapel verdeckt'); assert.equal(await overlap(p), '', tag + ': überdeckt sich'); };
   const only = process.argv[3]; // z. B. experte6
   const shot = async (p, n) => { if (out) await p.screenshot({ path: path.join(out, n + '.png') }); };
   const noScroll = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
@@ -31,7 +38,7 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
     // Einführung
     await act(p, 'tut'); await p.waitForTimeout(400); await shot(p, tag + '-lernen1');
     const hit = async (sel, drop) => { await p.locator(sel).click(); if (await p.locator('#layer .detail').count()) await act(p, drop); };
-    await p.click('#deck'); await p.waitForSelector('.card[data-cid="meer"][data-zone="hand"]'); await shot(p, tag + '-lernen2');
+    await p.click('#deck'); await p.waitForSelector('.card[data-cid="meer"][data-zone="hand"]'); await passt(p, tag + ' Einführung'); await shot(p, tag + '-lernen2');
     await hit('.card[data-cid="loewenfell"][data-zone="hand"]', 'drop');
     await p.waitForSelector('.card.can[data-cid="skylla"][data-zone="discard"]'); await shot(p, tag + '-lernen3');
     await p.click('#deck'); assert.equal(await p.locator('#hand .card').count(), 7, 'Stapel ist in Schritt 3 gesperrt');
@@ -52,7 +59,7 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
     // Nachfrage vor dem Überschreiben
     await act(p, 'menu'); await act(p, 'home'); await act(p, 'daily'); await p.waitForSelector('[data-act="replace"]'); await p.keyboard.press('Escape'); assert.ok((await data(p)).save, 'Abbrechen behält die alte Partie');
     await act(p, 'resume'); await legAb(p, !touch);
-    for (let i = 0; i < 40 && await turn(p, !touch); i++) if (i === 1 && !await p.locator('.res').count()) { await p.waitForSelector('#deck.can, .res'); assert.equal(await cut(p), 0, tag + ': Ablage oder Stapel verdeckt'); assert.ok(await noScroll(p), tag + ' scrollt quer'); await shot(p, tag + '-tisch'); }
+    for (let i = 0; i < 40 && await turn(p, !touch); i++) if (i === 1 && !await p.locator('.res').count()) { await p.waitForSelector('#deck.can, .res'); await passt(p, tag); assert.ok(await noScroll(p), tag + ' scrollt quer'); await shot(p, tag + '-tisch'); }
     await p.waitForSelector('#layer .darum'); await p.waitForTimeout(300); await shot(p, tag + '-ende');
     let d = await data(p); assert.equal(d.stats.played, 1); assert.equal(d.save, null);
     await act(p, 'home'); await act(p, 'daily'); while (await turn(p, !touch)); await p.waitForSelector('#layer .darum');
@@ -71,8 +78,16 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
     await p.waitForSelector('#deck.can, .res'); await shot(p, tag);
     if (!await p.locator('.res').count()) assert.equal(await p.locator('.scorepill, #hand .b-pts, .mid .b-delta, .side .brk').count(), 0, tag + ' zeigt Zahlen');
     assert.ok(await noScroll(p), tag + ' scrollt quer');
-    assert.equal(await cut(p), 0, tag + ': Ablage oder Stapel verdeckt');
+    await passt(p, tag);
     while (await turn(p, !touch)); await p.waitForSelector('#layer .darum'); await p.context().close(); console.log('ok', tag);
+  }
+  // Zu dritt am Handy, hoch und quer: nichts überdeckt sich, die Ablage nutzt den Platz
+  for (const [w, h, min] of [[390, 844, 60], [375, 667, 48], [667, 375, 44], [844, 390, 60]]) {
+    const p = await open(w, h, true, { settings: { speed: 'sofort' } }), tag = `drei-${w}px`;
+    await act(p, 'setup'); await act(p, 'go');
+    for (let i = 0; i < 3 && await turn(p, false); i++) if (!await p.locator('.res').count()) { await p.waitForSelector('#deck.can, .res'); await passt(p, tag); }
+    const b = await p.evaluate(() => document.querySelector('.slot').offsetWidth); assert.ok(b >= min, `${tag}: Ablage nur ${b} Pixel breit`);
+    await shot(p, tag); await p.context().close(); console.log('ok', tag);
   }
   // Bekannte Karten am Handy, alter und kaputter Spielstand
   const mk = await open(390, 844, true); await act(mk, 'setup'); await act(mk, 'go'); await mk.waitForFunction(() => { const d = JSON.parse(localStorage.getItem('goetterhand-v1')); return d && d.save; });

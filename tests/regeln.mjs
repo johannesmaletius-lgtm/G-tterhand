@@ -27,6 +27,9 @@ test('Hades bereinigt die Olympier-Strafe des Styx', () => { assert.equal(pts(['
 test('Perseus: 14 + 30 Medusa + 10 Artefakt, trotz Versteinerung', () => { assert.equal(pts(['perseus', 'medusa', 'leier'], 'perseus'), 54); assert.equal(pts(['herakles', 'medusa'], 'herakles'), 20); });
 test('Ambrosia verdoppelt genau einen Grundwert', () => { assert.equal(R.score(['ambrosia', 'herakles', 'achilles']), 4 + 20 + 48); });
 test('Proteus kopiert den besten Bonus', () => { assert.equal(pts(['proteus', 'meer', 'poseidon'], 'proteus'), 28); });
+test('Löwenfell: 8 + 20 Herakles + 8 je Monster, ohne Held −8', () => { assert.equal(pts(['loewenfell', 'herakles', 'hydra', 'skylla'], 'loewenfell'), 44); assert.equal(pts(['loewenfell', 'hydra'], 'loewenfell'), 8); });
+test('Pandoras Büchse: 5 + 10 je Monster, bereinigt Monster, leer −15', () => { assert.equal(pts(['pandora', 'hydra', 'herakles'], 'pandora'), 15); assert.equal(pts(['pandora', 'hydra', 'herakles'], 'hydra'), 16); assert.equal(pts(['pandora', 'zeus'], 'pandora'), -10); });
+test('Einführung: Löwenfell ist dort die schwächste Karte', () => { const h = ['poseidon', 'sturm', 'artemis', 'zyklop', 'leier', 'loewenfell', 'vlies', 'meer'], v = d => R.score(h.filter(x => x !== d)); for (const d of h) if (d !== 'loewenfell') assert.ok(v('loewenfell') > v(d), d); });
 test('Reihenfolge der Hand ist egal', () => {
   const rnd = R.rngFrom(5);
   for (let i = 0; i < 60; i++) { const h = R.shuffle(R.ALL_IDS.slice(), rnd).slice(0, 7); assert.equal(R.bestResult(h).total, R.bestResult(h.slice().reverse()).total); }
