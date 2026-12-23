@@ -86,14 +86,14 @@ Dazu kommt **ein** Farbakzent je Kartentyp, sparsam in Stoff, Licht oder Hinterg
 
 ## Paket C: Unterwelt und Zauberinnen (8)
 
-- [ ] `persephone.webp` **Persephone** (Unterwelt): junge Frau mit Blütenkranz, hält einen aufgebrochenen Granatapfel mit leuchtend roten Kernen. Linke Bildhälfte Frühlingsblüten, rechte Hälfte dunkler Nebel.
-- [ ] `charon.webp` **Charon** (Unterwelt): hagerer Fährmann mit Kapuze steht aufrecht in schmalem Kahn und hält eine lange Stange. Laterne am Bug, schwarzes Wasser, Nebel. Die Person ist das Hauptmotiv, der Fluss nur Umgebung.
-- [ ] `kerberos.webp` **Kerberos** (Monster und Unterwelt): schwarzer Hund mit genau drei Köpfen, alle drei nebeneinander im sichtbaren Streifen, gefletschte Zähne, bronzenes Halsband. Dahinter ein dunkles Felsentor mit violettem Licht.
-- [ ] `thanatos.webp` **Thanatos** (Unterwelt): stiller junger Mann mit großen schwarzen Flügeln und gesenktem Blick, hält eine umgedrehte, erloschene Fackel. Kein Skelett, keine Sense.
-- [ ] `styx.webp` **Styx** (Ort und Unterwelt): schwarzer Fluss zwischen steilen Felswänden, violetter Schein auf dem Wasser, fahle Nebelgestalten am Ufer. Kein Boot, kein Fährmann.
-- [ ] `medea.webp` **Medea** (Zauberin): dunkelhaarige Frau mit hartem Blick hinter einem bronzenen Kessel, aus dem blaugrüner Dampf steigt. In der Hand ein Kräuterbündel, im Gürtel ein Dolch.
-- [ ] `circe.webp` **Circe** (Zauberin): lächelnde Frau mit kupferrotem Haar, reicht eine goldene Trinkschale und hält einen Zauberstab. Neben ihr ein Schwein mit auffallend menschlichem Blick.
-- [ ] `hekate.webp` **Hekate** (Zauberin): eine Frau mit drei Gesichtern: eines frontal, je eines im Profil nach links und rechts. In jeder Hand eine brennende Fackel, Neumond, Wegkreuzung bei Nacht.
+- [x] `persephone.webp` **Persephone** (Unterwelt): junge Frau mit Blütenkranz, hält einen aufgebrochenen Granatapfel mit leuchtend roten Kernen. Linke Bildhälfte Frühlingsblüten, rechte Hälfte dunkler Nebel.
+- [x] `charon.webp` **Charon** (Unterwelt): hagerer Fährmann mit Kapuze steht aufrecht in schmalem Kahn und hält eine lange Stange. Laterne am Bug, schwarzes Wasser, Nebel. Die Person ist das Hauptmotiv, der Fluss nur Umgebung.
+- [x] `kerberos.webp` **Kerberos** (Monster und Unterwelt): schwarzer Hund mit genau drei Köpfen, alle drei nebeneinander im sichtbaren Streifen, gefletschte Zähne, bronzenes Halsband. Dahinter ein dunkles Felsentor mit violettem Licht.
+- [x] `thanatos.webp` **Thanatos** (Unterwelt): stiller junger Mann mit großen schwarzen Flügeln und gesenktem Blick, hält eine umgedrehte, erloschene Fackel. Kein Skelett, keine Sense.
+- [x] `styx.webp` **Styx** (Ort und Unterwelt): schwarzer Fluss zwischen steilen Felswänden, violetter Schein auf dem Wasser, fahle Nebelgestalten am Ufer. Kein Boot, kein Fährmann.
+- [x] `medea.webp` **Medea** (Zauberin): dunkelhaarige Frau mit hartem Blick hinter einem bronzenen Kessel, aus dem blaugrüner Dampf steigt. In der Hand ein Kräuterbündel, im Gürtel ein Dolch.
+- [x] `circe.webp` **Circe** (Zauberin): lächelnde Frau mit kupferrotem Haar, reicht eine goldene Trinkschale und hält einen Zauberstab. Neben ihr ein Schwein mit auffallend menschlichem Blick.
+- [x] `hekate.webp` **Hekate** (Zauberin): eine Frau mit drei Gesichtern: eines frontal, je eines im Profil nach links und rechts. In jeder Hand eine brennende Fackel, Neumond, Wegkreuzung bei Nacht.
 
 ## Paket D: Helden (9)
 
