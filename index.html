@@ -107,7 +107,7 @@ input[type=text]:focus{border-color:var(--gold)}
 .show-narrow{display:none}
 @media (max-width:1099px){.show-narrow{display:inline-grid}}
 @media (max-width:640px){.brand{display:none}.topbar{padding:6px 10px;gap:6px}.track .lbl span{display:none}.pip{width:8px;height:14px}.tools{gap:4px}.tools .ibtn{width:36px;height:36px}}
-@media (max-width:430px){.track{justify-content:flex-start}.track .lbl{display:none}.pips{gap:2px}.pip{width:7px}}
+@media (max-width:430px){.track{justify-content:flex-start;gap:7px}.track .lbl{font-size:.8rem}.pips{gap:2px}.pip{width:7px}}
 
 .opps{grid-area:opp;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:10px 16px 4px}
 .opp{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 10px;min-width:0;max-width:340px;padding:8px 12px;border-radius:var(--r-md);background:rgba(9,14,32,.62);border:1px solid rgba(255,255,255,.08);transition:box-shadow .3s,border-color .3s}
@@ -120,15 +120,23 @@ input[type=text]:focus{border-color:var(--gold)}
 .opp .act .cn{color:var(--star)}
 .known{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
 .kchip{--tc:var(--c-oly);border:0;font-size:.74rem;line-height:1.5;padding:0 8px;border-radius:999px;background:var(--tc);color:#fff9ea;cursor:pointer}
+.kbtn{display:none;grid-column:1/-1;justify-self:start;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(214,170,79,.5);background:none;color:var(--gold-hi);font:inherit;font-size:.8rem;cursor:pointer}
+.track .lbl b{color:var(--gold-hi);font-weight:500}
+.coach{max-width:52ch;text-align:left}.coach p{margin:0}
+.tut-at{animation:tutat 1.3s ease-in-out infinite alternate}
+@keyframes tutat{from{filter:drop-shadow(0 0 0 rgba(244,216,143,0))}to{filter:drop-shadow(0 0 14px rgba(244,216,143,.95))}}
+.why ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}.why li{display:grid;grid-template-columns:3.2em 1fr;gap:10px;align-items:baseline}
+.why li b{text-align:right;font-family:var(--f-display);font-weight:400;font-size:1.25rem;font-variant-numeric:tabular-nums}.why .eyebrow{margin:0}.why p:last-child{margin:8px 0 0}
 .opp.me{border-style:dashed}
-@media (max-width:640px){.opps{gap:6px;padding:8px 10px 2px}.opp{padding:6px 9px;gap:2px 8px}.opp .coin{width:30px;height:30px;font-size:.95rem}.opp .act{font-size:.78rem}.known{display:none}}
+@media (max-width:640px){.opps{gap:6px;padding:8px 10px 2px}.opp{padding:6px 9px;gap:2px 8px}.opp .coin{width:30px;height:30px;font-size:.95rem}.opp .act{font-size:.78rem}.known{display:none}.kbtn{display:inline-flex}}
+.kbtn:hover{background:rgba(214,170,79,.14)}
 
 .mid{grid-area:mid;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.4vw,30px);padding:8px 16px;overflow:hidden}
 .deckbox{display:grid;justify-items:center;gap:6px}
 .deckbox .cnt{font-size:.8rem;color:var(--mist);font-variant-numeric:tabular-nums;white-space:nowrap}
 .card.deck{--cw:var(--dw)}
 .deck .face{box-shadow:0 0 0 1.4cqi #b88d3c inset,2px 2px 0 #0b1230,3px 3px 0 #9a7431,5px 5px 0 #0b1230,6px 6px 0 #9a7431,0 10px 22px rgba(0,0,0,.5)!important}
-.discard{display:grid;grid-template-columns:repeat(5,var(--dw));gap:var(--dg)}
+.discard{display:grid;grid-template-columns:repeat(var(--dcols,5),var(--dw));gap:var(--dg)}
 .slot{position:relative;width:var(--dw);aspect-ratio:63/88;border-radius:7%/5%;border:1.5px dashed rgba(214,170,79,.25);display:grid;place-items:center;color:rgba(214,170,79,.32);font-family:var(--f-display);font-size:calc(var(--dw)*.24)}
 .slot.next{border-color:rgba(214,170,79,.55);color:rgba(214,170,79,.55)}
 .slot.end{border-color:rgba(255,144,122,.55);color:rgba(255,144,122,.6)}
@@ -329,9 +337,12 @@ button.chip:hover{filter:brightness(1.15)}
       <div class="menu">
         <button class="btn" type="button" data-act="resume" id="btn-resume" hidden>Partie fortsetzen</button>
         <button class="btn" type="button" data-act="setup">Neues Spiel</button>
+        <button class="btn ghost" type="button" data-act="daily" id="btn-daily">Partie des Tages</button>
+        <button class="btn ghost" type="button" data-act="tut" id="btn-tut">In 2 Zügen lernen</button>
         <button class="btn ghost" type="button" data-act="rules">Regeln</button>
         <button class="btn ghost" type="button" data-act="lexicon">Kartenlexikon</button>
       </div>
+      <p class="hint" id="save-note" hidden>Die gespeicherte Partie ist beschädigt und lässt sich nicht fortsetzen. <button class="btn small ghost" type="button" data-act="drop-save">Verwerfen</button></p>
       <p class="stats" id="stats"></p>
     </div>
   </section>
@@ -981,12 +992,43 @@ function discardCard(g, card) {
   if (k >= 0) g.known[p].splice(k, 1);
   g.log.push({ a: 'discard', p, c: card, t: g.turn });
   g.taken = null; g.drawn = null;
-  if (g.discard.length >= g.cfg.endAt) return endGame(g, 'ablage');
+  // cfg.fair: die laufende Runde wird zu Ende gespielt, damit alle gleich viele Züge haben
+  if (g.discard.length >= g.cfg.endAt && (!g.cfg.fair || g.turn % g.hands.length === 0)) return endGame(g, 'ablage');
   if (roundOf(g) >= MAX_ROUNDS && (g.turn % g.hands.length) === 0) return endGame(g, 'runden');
   g.cur = (g.cur + 1) % g.hands.length;
   g.phase = 'draw';
   g.turn++;
 }
+
+// Züge, die nach Erreichen des Ablagelimits in der letzten Runde noch ausstehen (nur mit cfg.fair)
+function lastTurns(g) {
+  if (!g.cfg.fair || g.phase === 'end' || g.discard.length + (g.taken ? 1 : 0) < g.cfg.endAt) return 0;
+  return g.hands.length - (g.turn - 1) % g.hands.length;
+}
+
+// Prüft einen gespeicherten Spielstand: null = in Ordnung, sonst der Grund
+function checkState(g) {
+  if (!g || typeof g !== 'object' || g.v !== 1) return 'Version';
+  const c = g.cfg, n = c && Array.isArray(c.players) ? c.players.length : 0;
+  if (n < 2 || n > 6 || !c.players.every(p => p && typeof p.name === 'string' && (p.kind === 'human' || (p.kind === 'ai' && ['leicht', 'normal', 'schwer'].includes(p.level))))) return 'Plätze';
+  if (!Number.isInteger(c.endAt) || c.endAt < 8 || c.endAt > 12) return 'Spielende';
+  if (!['draw', 'discard', 'end'].includes(g.phase) || !Number.isInteger(g.turn) || g.turn < 1 || !Number.isInteger(g.cur) || g.cur < 0 || g.cur >= n) return 'Zug';
+  if (![g.deck, g.discard, g.hands, g.known, g.log].every(Array.isArray) || g.hands.length !== n || g.known.length !== n || !g.hands.every(Array.isArray) || !g.known.every(Array.isArray)) return 'Aufbau';
+  if (!g.hands.every((h, i) => h.length === HAND_SIZE + (g.phase === 'discard' && i === g.cur ? 1 : 0))) return 'Handgröße';
+  const all = [...g.deck, ...g.discard, ...g.hands.flat()];
+  if (all.length !== ALL_IDS.length || new Set(all).size !== all.length || !all.every(id => Object.hasOwn(CARD, id))) return 'Karten';
+  if (!g.known.every((k, i) => k.every(id => g.hands[i].includes(id)))) return 'Bekannte Karten';
+  if (g.phase === 'discard' ? !g.hands[g.cur].includes(g.drawn) || (g.taken != null && g.taken !== g.drawn) : g.taken != null) return 'Gezogene Karte';
+  if (!g.log.every(e => e && typeof e.a === 'string' && (e.p == null || (e.p >= 0 && e.p < n)) && (e.c == null || Object.hasOwn(CARD, e.c)))) return 'Chronik';
+  if (g.phase === 'end' && !(g.over && Array.isArray(g.over.scores))) return 'Ergebnis';
+  return null;
+}
+
+// Zufall der Computergegner hängt nur an Startwert, Zug und Phase: gleiche Partie, gleiche Gegner, auch nach dem Neuladen
+function aiRnd(g) { return rngFrom((Math.imul(g.seed ^ 0x9E3779B9, 31) + g.turn * 1013 + (g.phase === 'draw' ? 0 : 7)) >>> 0); }
+// Partie des Tages: aus dem Datum wird der Startwert (Version ändern, sobald sich Karten oder Regeln ändern)
+const DAILY_V = 1;
+function daySeed(day) { let h = 2166136261; for (const ch of `goetterhand-${DAILY_V}-${day}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
 
 function endGame(g, reason) {
   g.phase = 'end';
@@ -1463,7 +1505,10 @@ function buildDefs() {
     [SCH]: 'Sonderkarten, die mit Werten und Regeln spielen.',
   };
   const LEVELS = { leicht: ['Leicht', 'übersieht manches'], normal: ['Normal', 'spielt solide'], schwer: ['Schwer', 'hält Kombo-Karten zurück'] };
-  const SPEED = { langsam: 1.5, normal: 1, schnell: .5 };
+  const SPEED = { langsam: 1.5, normal: 1, schnell: .5, sofort: 0 };
+  const SPEEDS = [['langsam', 'gemächlich'], ['normal', 'normal'], ['schnell', 'schnell'], ['sofort', 'sofort']];
+  const HELP = { lern: ['Einführung', 'Punkte an jeder Karte und auf Wunsch ein erklärter Tipp'], normal: ['Standard', 'dein Handwert; die Vorschau öffnest du selbst'], experte: ['Experte', 'keine Vorschau, nur Karten und Regeln'] };
+  const HELPS = Object.entries(HELP).map(([k, v]) => [k, v[0]]);
   const FAN = ['poseidon', 'hera', 'zeus', 'athene', 'hades'];
   const MENTIONS = Object.fromEntries(CARDS.map(c => [c.id, CARDS.filter(o => o.id !== c.id && (o.refs.bC.includes(c.id) || o.refs.pC.includes(c.id))).map(o => o.id)]));
 
@@ -1479,16 +1524,28 @@ function buildDefs() {
 
   // ── Speicher ─────────────────────────────────────────────────────────────
   const store = {
-    data: { settings: { speed: 'normal', assist: true, sound: true }, setup: null, stats: { played: 0, won: 0, best: 0, sum: 0 }, save: null },
+    data: { settings: { speed: 'normal', help: 'normal', sound: true }, setup: null, daily: null, stats: { played: 0, won: 0, best: 0, sum: 0 }, save: null },
     load() {
       try {
         const d = JSON.parse(localStorage.getItem(LS) || 'null');
         if (d && typeof d === 'object') this.data = { ...this.data, ...d, settings: { ...this.data.settings, ...(d.settings || {}) }, stats: { ...this.data.stats, ...(d.stats || {}) } };
+        const st = this.data.settings; // früher gab es nur Punktevorschau an/aus
+        if (d && d.settings && !d.settings.help && 'assist' in d.settings) st.help = d.settings.assist ? 'lern' : 'experte';
+        delete st.assist;
+        if (!HELP[st.help]) st.help = 'normal';
       } catch (e) { /* ohne Speicher weiterspielen */ }
     },
-    save() { if (TEST) return; try { localStorage.setItem(LS, JSON.stringify(this.data)); } catch (e) { /* Speicher voll oder gesperrt */ } },
+    failed: false,
+    save() {
+      if (TEST) return;
+      try { localStorage.setItem(LS, JSON.stringify(this.data)); this.failed = false; }
+      catch (e) { if (!this.failed) toast('Speichern nicht möglich. Die Partie geht verloren, wenn du die Seite schließt.', 6000); this.failed = true; }
+    },
   };
-  const speedK = () => SPEED[store.data.settings.speed] || 1;
+  const assistOn = () => { const h = store.data.settings.help; return h === 'lern' || (h === 'normal' && !!ui.g && ui.peek === ui.g.turn); };
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const goodSave = () => { const sv = store.data.save; return !!sv && sv.phase !== 'end' && !checkState(sv); };
+  const speedK = () => SPEED[store.data.settings.speed] ?? 1;
 
   // ── Zustand ──────────────────────────────────────────────────────────────
   const ui = { screen: 'title', g: null, viewer: null, busy: false, curtain: false, token: 0, setup: null, layer: null, layerArgs: null, layerWide: true, stack: [], pointer: 'mouse', prevFocus: null,
@@ -1500,7 +1557,7 @@ function buildDefs() {
   const nameOf = (g, k) => isYou(g, k) ? 'Du' : g.cfg.players[k].name;
   const vb = (g, k, du, er) => isYou(g, k) ? du : er;
   const canAct = ph => { const g = ui.g; return !!g && !ui.busy && !ui.curtain && g.phase === ph && ui.viewer === g.cur && g.cfg.players[g.cur].kind === 'human'; };
-  const save = () => { if (ui.g && ui.g.phase !== 'end') { store.data.save = ui.g; store.save(); } };
+  const save = () => { if (ui.g && !ui.tut && ui.g.phase !== 'end') { store.data.save = ui.g; store.save(); } };
 
   // ── Ton (Web Audio, alles synthetisch) ───────────────────────────────────
   const sfx = (() => {
@@ -1626,12 +1683,12 @@ function buildDefs() {
       if (hand.length === HAND_SIZE) return scoreBox(bestResult(hand).S.find(x => x.id === id), whose);
       if (g.phase === 'discard' && g.cur === owner) {
         if (id === g.taken) return box('Diese Karte hast du gerade aus der Ablage genommen. Sie bleibt bis zu deinem nächsten Zug auf der Hand.');
-        if (!store.data.settings.assist) return box('Wähle eine Karte zum Ablegen.');
+        if (!assistOn()) return box('Wähle eine Karte zum Ablegen.');
         const v = score(hand.filter(x => x !== id)), best = discardOptions(hand, g.taken)[0].v;
         return box(`Ablegen → Handwert <span class="big">${v}</span>${v === best ? ' <span class="pos">beste Wahl</span>' : ` <span class="muted">(${sgn(v - best)} zur besten Wahl)</span>`}`);
       }
     }
-    if (zone === 'discard' && canAct('draw') && store.data.settings.assist) {
+    if (zone === 'discard' && canAct('draw') && assistOn()) {
       const hand = g.hands[ui.viewer], cur = score(hand), o = discardOptions([...hand, id], id)[0];
       return box(`Nehmen → bestes Ergebnis <span class="big">${o.v}</span> <span class="${o.v > cur ? 'pos' : o.v < cur ? 'neg' : 'muted'}">(${sgn(o.v - cur)})</span><br><span class="muted">danach ${esc(CARD[o.d].name)} ablegen</span>`);
     }
@@ -1672,13 +1729,19 @@ function buildDefs() {
       return cardHTML(id, { attrs: ` style="transform:translateX(-50%) translateY(${Math.abs(d) * 9}px) rotate(${d * 11}deg);z-index:${10 - Math.abs(d)}"` });
     }).join('');
     const sv = store.data.save;
-    $('#btn-resume').hidden = !(sv && sv.v === 1 && sv.phase !== 'end' && Array.isArray(sv.hands));
+    $('#btn-resume').hidden = !goodSave();
+    const bad = !!sv && checkState(sv);
+    $('#save-note').hidden = !bad;
+    const dl = store.data.daily, dt = dl && dl.day === today() ? dl : null;
+    $('#btn-daily').innerHTML = `Partie des Tages${dt ? ` <small>Bestwert ${dt.best}</small>` : ''}`;
+    $('#btn-tut').className = 'btn' + (store.data.stats.played || goodSave() ? ' ghost' : '');
     const st = store.data.stats;
     $('#stats').textContent = st.played ? `${st.played} ${st.played === 1 ? 'Partie' : 'Partien'} · ${st.won} ${st.won === 1 ? 'Sieg' : 'Siege'} · Bestwert ${st.best} · Ø ${Math.round(st.sum / st.played)} Punkte` : '';
   }
   function goHome() {
     ui.token++; ui.busy = false;
     closeLayer(true);
+    if (ui.tut) { ui.tut = null; ui.g = null; }
     if (ui.g && ui.g.phase !== 'end') save();
     show('title'); renderTitle();
   }
@@ -1709,8 +1772,9 @@ function buildDefs() {
       <h3>Regeln und Hilfen</h3>
       <div class="opts">
         <div class="opt"><span class="lbl">Spielende<small>sobald so viele Karten offen in der Ablage liegen</small></span>${seg('endAt', [[8, '8'], [10, '10 · Standard'], [12, '12']], s.endAt, 'endat')}</div>
-        <div class="opt"><span class="lbl">Punktevorschau<small>zeigt an den Karten, wie sich Nehmen oder Ablegen auf deinen Handwert auswirkt</small></span>${seg('assist', [['1', 'an'], ['0', 'aus']], st.assist ? '1' : '0')}</div>
-        <div class="opt"><span class="lbl">Tempo der Computerzüge</span>${seg('speed', [['langsam', 'gemächlich'], ['normal', 'normal'], ['schnell', 'schnell']], st.speed)}</div>
+        <div class="opt"><span class="lbl">Letzte Runde<small>„zu Ende“: alle bekommen gleich viele Züge</small></span>${seg('fair', [['0', 'sofort Schluss'], ['1', 'zu Ende']], s.fair ? '1' : '0', 'fair')}</div>
+        <div class="opt"><span class="lbl">Hilfe<small>${Object.values(HELP).map(([l, d]) => `${l}: ${d}`).join('<br>')}</small></span>${seg('help', HELPS, st.help)}</div>
+        <div class="opt"><span class="lbl">Tempo der Computerzüge</span>${seg('speed', SPEEDS, st.speed)}</div>
       </div>
       <div class="actions"><button type="button" class="btn ghost" data-act="home">Zurück</button><button type="button" class="btn" data-act="go"${nh === 0 ? ' disabled' : ''}>Karten mischen</button></div>`;
   }
@@ -1721,6 +1785,7 @@ function buildDefs() {
     if (k === 'seat-del' && s.players.length > 2) s.players.splice(i, 1);
     if (k === 'seat-add' && s.players.length < 6) s.players.push({ name: nextAiName(), kind: 'ai', level: 'normal' });
     if (k === 'endat') s.endAt = +el.dataset.v;
+    if (k === 'fair') s.fair = el.dataset.v === '1';
     renderSetup();
     const again = $(`[data-act="${k}"][data-i="${i}"][data-v="${el.dataset.v}"]`) || $(`[data-act="${k}"]`);
     again && again.focus({ preventScroll: true });
@@ -1733,13 +1798,25 @@ function buildDefs() {
     let hn = 0;
     s.players.forEach((p, k) => { p.name = (p.name || '').trim() || (p.kind === 'ai' ? nextAiName() : nh === 1 ? 'Du' : `Person ${++hn}`); });
     store.data.setup = s; store.save();
-    startGame({ players: s.players.map(p => ({ name: p.name, kind: p.kind, level: p.level || 'normal' })), endAt: s.endAt || 10 });
+    replaceGame(() => startGame({ players: s.players.map(p => ({ name: p.name, kind: p.kind, level: p.level || 'normal' })), endAt: s.endAt || 10, fair: !!s.fair }));
   }
 
   // ── Spielablauf ──────────────────────────────────────────────────────────
-  function startGame(cfg) {
+  // Eine laufende Partie nie ohne Nachfrage überschreiben
+  function replaceGame(go) {
+    if (!goodSave()) return go();
+    ui.pending = go;
+    openLayer(`<h2>Laufende Partie ersetzen?</h2><p class="muted">Du hast noch eine Partie in Runde ${roundOf(store.data.save)}. Mit einer neuen geht sie verloren.</p>
+      <div class="actions"><button type="button" class="btn ghost" data-act="replace">Neue Partie</button><button type="button" class="btn" data-act="resume">Alte fortsetzen</button></div>`, 'replace', false);
+  }
+  function startDaily() {
+    const day = today();
+    startGame({ players: [{ name: 'Du', kind: 'human', level: 'normal' }, { name: 'Pythia', kind: 'ai', level: 'normal' }, { name: 'Homer', kind: 'ai', level: 'schwer' }], endAt: 10, fair: true, daily: day }, daySeed(day));
+  }
+  function startGame(cfg, seed = cfg.daily ? daySeed(cfg.daily) : (Math.random() * 2147483647) >>> 0) {
     ui.token++;
-    const g = newGame(JSON.parse(JSON.stringify(cfg)), (Math.random() * 2147483647) >>> 0);
+    const g = newGame(JSON.parse(JSON.stringify(cfg)), seed);
+    ui.tut = null; ui.peek = 0;
     ui.g = g; ui.statsDone = false; ui.busy = false; ui.curtain = false;
     ui.viewer = hotseat(g) ? null : selfIdx(g);
     closeLayer(true); show('game'); save();
@@ -1748,7 +1825,8 @@ function buildDefs() {
     setTimeout(() => { if (tok === ui.token) step(); }, noMotion() ? 50 : 900);
   }
   function resume() {
-    const sv = store.data.save; if (!sv) return;
+    const sv = store.data.save; if (!goodSave()) return;
+    closeLayer(true); ui.tut = null; ui.peek = 0;
     ui.token++; ui.g = sv; ui.busy = false; ui.curtain = false; ui.statsDone = false;
     ui.viewer = hotseat(sv) ? null : selfIdx(sv);
     show('game'); render(); step();
@@ -1765,9 +1843,9 @@ function buildDefs() {
   function revealHand() { ui.curtain = false; ui.viewer = ui.g.cur; closeLayer(true); render(); dealIn(); sfx.turn(); }
   async function aiTurn(tok) {
     const g = ui.g, p = g.cur, pl = g.cfg.players[p], k = speedK();
-    await wait(650 * k); if (tok !== ui.token) return;
+    await wait((ui.tut ? 900 : 650) * k); if (tok !== ui.token) return;
     if (g.phase === 'draw') {
-      const src = aiDraw(g, p, pl.level);
+      const src = ui.tut ? 'deck' : aiDraw(g, p, pl.level, aiRnd(g));
       const coin = $(`[data-opp="${p}"] .coin`);
       if (src === 'deck') await fly($('#deck'), coin, backHTML(), { toSize: 24 });
       else { const el = $(`.card[data-cid="${src}"][data-zone="discard"]`); if (el) el.style.visibility = 'hidden'; await fly(el, coin, cardHTML(src), { toSize: 24 }); }
@@ -1775,7 +1853,7 @@ function buildDefs() {
       drawCard(g, src); src === 'deck' ? sfx.flip() : sfx.place(); render(); save();
       await wait(500 * k); if (tok !== ui.token) return;
     }
-    const d = aiDiscard(g, p, pl.level);
+    const d = ui.tut ? 'skylla' : aiDiscard(g, p, pl.level, aiRnd(g));
     await fly($(`[data-opp="${p}"] .coin`), $(`.slot[data-slot="${g.discard.length}"]`), cardHTML(d), { fromSize: 24 });
     if (tok !== ui.token) return;
     discardCard(g, d); sfx.place(); save(); render();
@@ -1784,6 +1862,7 @@ function buildDefs() {
   }
   function humanDraw(src) {
     if (!canAct('draw')) return;
+    if (ui.tut && !tutAllows(src)) return;
     const g = ui.g, before = rects(), deckR = $('#deck') && $('#deck').getBoundingClientRect();
     hideZoom();
     drawCard(g, src);
@@ -1791,6 +1870,7 @@ function buildDefs() {
     flipFrom(before, src === 'deck' && deckR ? { [g.drawn]: deckR } : {});
     src === 'deck' ? sfx.flip() : sfx.place();
     save();
+    if (ui.tut) tutNext();
   }
   async function humanDiscard(id) {
     const g = ui.g;
@@ -1798,12 +1878,59 @@ function buildDefs() {
     const before = rects();
     hideZoom();
     discardCard(g, id);
+    if (ui.tut) tutNext();
+    if (ui.tut && ui.tut.step >= TUT.length) { render(); flipFrom(before); sfx.place(); return tutEnd(); }
     ui.busy = true;
     render(); flipFrom(before); sfx.place(); save();
     const tok = ui.token;
     await wait(noMotion() ? 0 : 380);
     if (tok === ui.token) step();
   }
+  // ── Einführung: zwei geführte Züge mit fester Musterhand, zählt nicht für die Statistik ──
+  const TUT = [
+    { say: 'Das ist deine Hand. Poseidon verliert 18 Punkte, weil ihm das Meer fehlt. <b>Zieh vom Stapel.</b>', at: '#deck' },
+    { say: '<b>Das Meer!</b> Poseidon bekommt jetzt einen Bonus statt der Strafe. Du hast acht Karten, <b>leg eine davon ab.</b> Das Löwenfell hilft dir hier am wenigsten.', at: '.card[data-cid="loewenfell"][data-zone="hand"]' },
+    { say: 'Kassandra hat Skylla offen abgelegt. Das Ungeheuer liebt das Meer. <b>Nimm Skylla aus der Ablage.</b>', at: '.card[data-cid="skylla"][data-zone="discard"]' },
+    { say: 'Skylla musst du diesen Zug behalten. Die Ablage wächst beim Tauschen nicht, so zögerst du das Ende hinaus. <b>Leg noch eine Karte ab.</b>', at: '.card[data-cid="vlies"][data-zone="hand"]' },
+  ];
+  function startTut() {
+    const g = newGame({ players: [{ name: 'Du', kind: 'human', level: 'normal' }, { name: 'Kassandra', kind: 'ai', level: 'normal' }], endAt: 10 }, 1);
+    const mine = ['poseidon', 'sturm', 'artemis', 'zyklop', 'leier', 'loewenfell', 'vlies'];
+    const hers = ['skylla', 'circe', 'medea', 'hekate', 'hades', 'charon', 'styx'];
+    g.hands = [mine, hers]; g.start = g.cur = 0; g.log = [{ a: 'start', p: 0 }];
+    g.deck = [...ALL_IDS.filter(id => id !== 'meer' && !mine.includes(id) && !hers.includes(id)), 'meer'];
+    ui.token++; ui.g = g; ui.tut = { step: 0, from: score(mine) }; ui.peek = 0; ui.statsDone = false; ui.busy = false; ui.curtain = false; ui.viewer = 0;
+    closeLayer(true); show('game'); render(); dealIn(); sfx.shuffle(); step();
+  }
+  const tutAllows = src => {
+    const want = ui.tut.step === 0 ? 'deck' : ui.tut.step === 2 ? 'skylla' : null;
+    if (want === src) return true;
+    toast(want === 'deck' ? 'Zieh für die Einführung erst einmal vom Stapel.' : 'Nimm für die Einführung Skylla aus der Ablage.');
+    return false;
+  };
+  function tutNext() { ui.tut.step++; render(); }
+  function tutEnd() {
+    const now = score(ui.g.hands[0]);
+    openLayer(`<p class="eyebrow">Einführung geschafft</p><h2>Von ${ui.tut.from} auf ${now} Punkte</h2>
+      <p>Mehr ist es nicht: ziehen oder nehmen, dann ablegen. Sobald 10 Karten offen liegen, ist Schluss, und die stärkste Hand gewinnt.</p>
+      <p class="muted">Tippe im Spiel auf eine Karte, um ihre Verbindungen zu sehen.</p>
+      <div class="actions"><button type="button" class="btn ghost" data-act="home">Hauptmenü</button><button type="button" class="btn" data-act="tut-play">Richtige Partie spielen</button></div>`, 'tut', false);
+  }
+  // Erklärter Zugtipp (nur Hilfe „Einführung“, nur auf Knopfdruck)
+  function tipHTML() {
+    const g = ui.g, p = ui.viewer, hand = g.hands[p], nm = id => `<b>${esc(CARD[id].name)}</b>`;
+    const why = (h7, id) => { const s = bestResult(h7).S.find(x => x.id === id), b = s && [...s.bonusParts].sort((a, c) => c.v - a.v)[0]; return b ? ` ${nm(id)} bringt dort ${sgn(b.v)} (${esc(b.why)}).` : ''; };
+    if (g.phase === 'draw') {
+      const src = aiDraw(g, p, 'normal', () => 0), cur = score(hand);
+      if (src === 'deck') return `<p>Zieh vom <b>Stapel</b>. ${g.discard.length ? 'Keine offene Karte bringt dir mehr, als du vom Stapel im Schnitt erwarten kannst.' : 'In der Ablage liegt noch nichts.'}</p>`;
+      const o = discardOptions([...hand, src], src)[0];
+      return `<p>Nimm ${nm(src)} und leg danach ${nm(o.d)} ab. Dein Handwert geht von ${cur} auf ${o.v}.${why([...hand, src].filter(x => x !== o.d), src)}</p>`;
+    }
+    const o = discardOptions(hand, g.taken), rest = hand.filter(x => x !== o[0].d);
+    const top = [...bestResult(rest).S].sort((a, b) => b.pts - a.pts)[0];
+    return `<p>Leg ${nm(o[0].d)} ab. Damit kommst du auf ${o[0].v} Punkte, mit ${nm(o[1].d)} wären es ${o[1].v}. Deine stärkste Karte bleibt ${nm(top.id)} mit ${top.pts}.</p>`;
+  }
+
   function finish() {
     const g = ui.g;
     ui.busy = false; ui.curtain = false;
@@ -1811,7 +1938,8 @@ function buildDefs() {
     const me = selfIdx(g);
     if (!ui.statsDone) {
       ui.statsDone = true;
-      if (me != null) { const st = store.data.stats; st.played++; if (g.over.winners.includes(me)) st.won++; st.best = Math.max(st.best, g.over.scores[me]); st.sum += g.over.scores[me]; }
+      if (g.cfg.daily && me != null) { const d = store.data.daily, same = d && d.day === g.cfg.daily; store.data.daily = { day: g.cfg.daily, best: Math.max(same ? d.best : -999, g.over.scores[me]), tries: (same ? d.tries : 0) + 1 }; }
+      else if (me != null) { const st = store.data.stats; st.played++; if (g.over.winners.includes(me)) st.won++; st.best = Math.max(st.best, g.over.scores[me]); st.sum += g.over.scores[me]; }
       store.data.save = null; store.save();
     }
     render();
@@ -1835,13 +1963,14 @@ function buildDefs() {
     $('#side-score-h').textContent = ui.viewer == null ? 'Wertung' : isYou(g, ui.viewer) ? 'Deine Wertung' : `Wertung: ${g.cfg.players[ui.viewer].name}`;
     $('#side-score').innerHTML = scoreListHTML(ui.viewer == null ? null : g.hands[ui.viewer]);
     const log = $('#side-log'); log.innerHTML = logHTML(); log.scrollTop = log.scrollHeight;
+    if (ui.tut && ui.tut.step < TUT.length && g.cfg.players[g.cur].kind === 'human') { const t = $('#scr-game ' + TUT[ui.tut.step].at); if (t) t.classList.add('tut-at'); }
   }
   function trackHTML() {
-    const g = ui.g, n = g.cfg.endAt, k = g.discard.length;
+    const g = ui.g, n = g.cfg.endAt, k = Math.min(n, g.discard.length), last = lastTurns(g);
     let pips = '';
     for (let j = 0; j < n; j++) pips += `<i class="pip${j < k ? ' on' : ''}${j === n - 1 ? ' end' : ''}"></i>`;
     const left = n - k;
-    return `<div class="pips" role="img" aria-label="${k} von ${n} Karten in der Ablage">${pips}</div><span class="lbl">${g.phase === 'end' ? 'Spielende' : `Runde ${roundOf(g)}<span> · noch ${left} ${left === 1 ? 'Karte' : 'Karten'} bis zum Ende</span>`}</span>`;
+    return `<div class="pips" role="img" aria-label="${k} von ${n} Karten in der Ablage">${pips}</div><span class="lbl">${g.phase === 'end' ? 'Spielende' : last ? `<b>Letzte Runde</b> · noch ${last} ${last === 1 ? 'Zug' : 'Züge'}` : `<span>Runde ${roundOf(g)} · </span>${left <= 2 ? '<b>' : ''}noch ${left}<span> ${left === 1 ? 'Karte' : 'Karten'} bis zum Ende</span>${left <= 2 ? '</b>' : ''}`}</span>`;
   }
   function lastActHTML(p) {
     const g = ui.g;
@@ -1864,10 +1993,12 @@ function buildDefs() {
     return `<div class="opp${g.cur === p && g.phase !== 'end' ? ' active' : ''}" data-opp="${p}">
       <span class="coin${hum ? ' human' : ''}">${esc(initial(pl.name))}</span>
       <div style="min-width:0"><div class="nm">${esc(pl.name)}</div><div class="lv">${hum ? 'Mensch' : 'KI · ' + LEVELS[pl.level][0]}<span class="backs" aria-label="${g.hands[p].length} Karten">${'<i></i>'.repeat(g.hands[p].length)}</span></div></div>
-      <div class="act">${lastActHTML(p)}</div>${known ? `<div class="known" title="Aus der Ablage genommen – für alle sichtbar">${known}</div>` : ''}</div>`;
+      <div class="act">${lastActHTML(p)}</div>${known ? `<button type="button" class="kbtn" data-act="known" data-p="${p}" aria-label="Bekannte Karten von ${esc(pl.name)}">Bekannt (${g.known[p].length})</button><div class="known" title="Aus der Ablage genommen – für alle sichtbar">${known}</div>` : ''}</div>`;
   }
+  // In der letzten Runde kann die Ablage über das Limit hinauswachsen
+  const slotCount = g => Math.max(g.cfg.endAt, g.discard.length + (lastTurns(g) && g.phase !== 'end' ? 1 : 0));
   function midHTML() {
-    const g = ui.g, n = g.cfg.endAt, canDraw = canAct('draw'), assist = canDraw && store.data.settings.assist;
+    const g = ui.g, n = slotCount(g), canDraw = canAct('draw'), assist = canDraw && assistOn();
     const deltas = {}; let bestC = null, bestD = 0;
     if (assist) {
       const hand = g.hands[ui.viewer], cur = score(hand);
@@ -1879,14 +2010,18 @@ function buildDefs() {
       if (c) {
         const badge = assist ? `<span class="badge b-delta${deltas[c] < 0 ? ' neg' : deltas[c] === 0 ? ' zero' : ''}${c === bestC ? ' best' : ''}">${sgn(deltas[c])}</span>` : '';
         slots += `<div class="slot" data-slot="${j}">${cardHTML(c, { zone: 'discard', interactive: true, cls: canDraw ? 'can' : '', badges: badge })}</div>`;
-      } else slots += `<div class="slot${j === g.discard.length ? ' next' : ''}${j === n - 1 ? ' end' : ''}" data-slot="${j}">${j === n - 1 ? '' : j + 1}</div>`;
+      } else slots += `<div class="slot${j === g.discard.length ? ' next' : ''}${j === g.cfg.endAt - 1 ? ' end' : ''}" data-slot="${j}">${j === g.cfg.endAt - 1 ? '' : j + 1}</div>`;
     }
     const deck = backHTML({ cls: 'deck' + (canDraw ? ' can' : ''), attrs: ` id="deck" data-act="deck" role="button" tabindex="${canDraw ? 0 : -1}" aria-label="Nachziehstapel, ${g.deck.length} Karten${canDraw ? ' – ziehen' : ''}"` });
-    return `<div class="deckbox">${deck}<span class="cnt">${g.deck.length} im Stapel</span></div><div class="discard" role="group" aria-label="Ablage, ${g.discard.length} von ${n}">${slots}</div>`;
+    return `<div class="deckbox">${deck}<span class="cnt">${g.deck.length} im Stapel</span></div><div class="discard" role="group" aria-label="Ablage, ${g.discard.length} von ${g.cfg.endAt}">${slots}</div>`;
   }
   function statusHTML() {
     const g = ui.g;
     let msg;
+    if (ui.tut && ui.tut.step < TUT.length) {
+      const t = TUT[ui.tut.step], ai = g.cfg.players[g.cur].kind === 'ai';
+      return `<div class="coach"><p class="eyebrow">Einführung · ${ui.tut.step + 1} von ${TUT.length}</p><p>${ai ? '<b>Kassandra</b> ist am Zug<span class="dots"></span>' : t.say}</p></div><span class="scorepill"><small>Handwert</small><strong>${g.hands[0].length === HAND_SIZE ? score(g.hands[0]) : '…'}</strong></span><button type="button" class="btn small ghost" data-act="home">Überspringen</button>`;
+    }
     if (g.phase === 'end') msg = `<b>${esc(endHeadline())}</b>`;
     else {
       const p = g.cur, pl = g.cfg.players[p];
@@ -1900,9 +2035,12 @@ function buildDefs() {
     if (v != null) {
       const hand = g.hands[v];
       if (hand.length === HAND_SIZE) pill = `<button type="button" class="scorepill" data-act="breakdown" aria-label="Wertung anzeigen"><small>Handwert</small><strong>${score(hand)}</strong></button>`;
-      else if (store.data.settings.assist) pill = `<button type="button" class="scorepill" data-act="breakdown" aria-label="Wertung anzeigen"><small>nach bestem Ablegen</small><strong>${discardOptions(hand, g.taken)[0].v}</strong></button>`;
+      else if (assistOn()) pill = `<button type="button" class="scorepill" data-act="breakdown" aria-label="Wertung anzeigen"><small>nach bestem Ablegen</small><strong>${discardOptions(hand, g.taken)[0].v}</strong></button>`;
     }
-    return `<span>${msg}</span>${pill}`;
+    const help = store.data.settings.help, turn = canAct('draw') || canAct('discard');
+    const aid = !turn || (g.phase === 'draw' && !g.discard.length && help === 'normal') ? '' : help === 'lern' ? '<button type="button" class="btn small ghost" data-act="tip">Tipp</button>'
+      : help === 'normal' ? `<button type="button" class="btn small ghost" data-act="peek" aria-pressed="${ui.peek === g.turn}">Vorschau ${ui.peek === g.turn ? 'aus' : 'an'}</button>` : '';
+    return `<span>${msg}</span>${pill}${aid}`;
   }
   function handHTML() {
     const g = ui.g, v = ui.viewer;
@@ -1915,7 +2053,7 @@ function buildDefs() {
     const discarding = canAct('discard');
     let res = null, opts = null;
     if (own.length === HAND_SIZE) res = bestResult(own);
-    else if (discarding && store.data.settings.assist) { const all = discardOptions(own, g.taken); opts = { _best: all[0].v }; all.forEach(o => { opts[o.d] = o.v; }); }
+    else if (discarding && assistOn()) { const all = discardOptions(own, g.taken); opts = { _best: all[0].v }; all.forEach(o => { opts[o.d] = o.v; }); }
     return {
       cls: 'hand', html: ids.map(id => {
         let badges = '', cls = '', base = null;
@@ -1931,7 +2069,7 @@ function buildDefs() {
   function scoreListHTML(hand) {
     if (!hand) return '<p class="muted">Die Karten sind verdeckt.</p>';
     if (hand.length !== HAND_SIZE) {
-      if (!store.data.settings.assist) return '<p class="muted">Lege eine Karte ab – danach steht hier die Wertung.</p>';
+      if (!assistOn()) return '<p class="muted">Lege eine Karte ab – danach steht hier die Wertung.</p>';
       const opts = discardOptions(hand, ui.g.taken);
       return `<p class="muted" style="margin:0 0 6px">Handwert, je nachdem was du ablegst:</p><div class="brk">${opts.map(o => `<div class="brk-row"><div class="nm"><i class="dot" style="--tc:var(--c-${TKEY[CARD[o.d].types[0]]})"></i><span>${esc(CARD[o.d].name)} ablegen</span></div><span class="v">${o.v}</span></div>`).join('')}</div>`;
     }
@@ -1964,6 +2102,21 @@ function buildDefs() {
     if (o.winners[0] === me) return `Du gewinnst mit ${top} Punkten!`;
     return `${g.cfg.players[o.winners[0]].name} gewinnt mit ${top} Punkten.`;
   }
+  // Kurz erklärt, warum die Partie so ausging: für dich, am geteilten Gerät für die Siegerhand
+  function whyHTML() {
+    const g = ui.g, o = g.over, me = selfIdx(g), p = me != null ? me : o.winners[0], r = bestResult(g.hands[p]);
+    const parts = r.S.filter(s => !s.blanked).flatMap(s => s.bonusParts.map(b => ({ id: s.id, ...b }))).sort((a, b) => b.v - a.v);
+    const pens = r.S.filter(s => !s.blanked).flatMap(s => s.penParts.map(b => ({ id: s.id, ...b }))).sort((a, b) => a.v - b.v);
+    const saved = r.S.flatMap(s => s.clearedParts.map(b => ({ id: s.id, ...b }))).sort((a, b) => a.v - b.v);
+    const li = [], nm = id => esc(CARD[id].name);
+    if (parts[0]) li.push(`<li><b class="pos">${sgn(parts[0].v)}</b><span>Beste Verbindung: ${nm(parts[0].id)}, ${esc(parts[0].why)}</span></li>`);
+    if (saved[0]) li.push(`<li><b class="pos">${sgn(-saved[0].v)}</b><span>Strafe vermieden: ${nm(saved[0].id)}, dank ${esc(saved[0].by)}</span></li>`);
+    li.push(pens[0] ? `<li><b class="neg">${sgn(pens[0].v)}</b><span>Teuerste Strafe: ${nm(pens[0].id)}, ${esc(pens[0].why)}</span></li>` : '<li><b class="pos">0</b><span>Keine Strafe auf der Hand geblieben</span></li>');
+    const rest = o.scores.filter((_, k) => k !== p), top = Math.max(...rest), d = o.scores[p] - top;
+    li.push(`<li><b class="${d < 0 ? 'neg' : 'pos'}">${sgn(d)}</b><span>${d < 0 ? 'Rückstand auf Platz 1' : d ? 'Vorsprung auf die nächste Hand' : 'Gleichauf mit der besten anderen Hand'}</span></li>`);
+    const dl = g.cfg.daily && store.data.daily;
+    return `<div class="box why"><p class="eyebrow">${me != null ? 'Darum ging es bei dir so aus' : `Die Hand von ${esc(nameOf(g, p))}`}</p><ul>${li.join('')}</ul>${dl ? `<p class="muted">Partie des Tages, ${dl.tries}. Versuch · dein Bestwert ${dl.best}</p>` : ''}</div>`;
+  }
   function endHTML(still) {
     const g = ui.g, o = g.over;
     const order = g.hands.map((_, p) => p).sort((a, b) => o.scores[b] - o.scores[a]);
@@ -1975,15 +2128,15 @@ function buildDefs() {
       return `<div class="res${o.winners.includes(p) ? ' win' : ''}" style="${still ? 'animation:none' : `animation-delay:${k * 140}ms`}"><div class="res-head"><span class="place">${place}.</span><span class="coin${pl.kind === 'human' ? ' human' : ''}">${esc(initial(pl.name))}</span><span class="nm">${esc(nameOf(g, p))}${pl.kind === 'ai' ? ` <span class="muted" style="font-size:.85rem">KI · ${LEVELS[pl.level][0]}</span>` : ''}</span><span class="tot">${o.scores[p]}</span></div><div class="res-cards">${cards}</div>${handNotes(r)}</div>`;
     }).join('');
     return `<p class="eyebrow">${o.reason === 'ablage' ? `Die ${g.cfg.endAt}. Karte liegt in der Ablage` : 'Rundenlimit erreicht'}</p><h2>${esc(endHeadline())}</h2>
-      <p class="muted">Tippe auf eine Karte, um zu sehen, wie ihre Punkte zustande kommen.</p><div class="results">${rows}</div>
-      <div class="actions"><button type="button" class="btn ghost" data-act="home">Hauptmenü</button><span class="rowbtns"><button type="button" class="btn ghost" data-act="setup">Anders besetzen</button><button type="button" class="btn" data-act="again">Revanche</button></span></div>`;
+      <p class="muted">Tippe auf eine Karte, um zu sehen, wie ihre Punkte zustande kommen.</p>${whyHTML()}<div class="results">${rows}</div>
+      <div class="actions"><button type="button" class="btn ghost" data-act="home">Hauptmenü</button><span class="rowbtns"><button type="button" class="btn ghost" data-act="setup">Anders besetzen</button><button type="button" class="btn" data-act="again">${g.cfg.daily ? 'Gleiche Karten nochmal' : 'Revanche'}</button></span></div>`;
   }
   const curtainHTML = () => { const pl = ui.g.cfg.players[ui.g.cur]; return `<div class="curtain"><p class="eyebrow">Nächster Zug</p><span class="coin human">${esc(initial(pl.name))}</span><h2>${esc(pl.name)} ist dran</h2><p class="muted">Reiche das Gerät weiter. Die anderen schauen bitte weg, bis die Karten wieder verdeckt sind.</p><button type="button" class="btn" data-act="reveal">Ich bin ${esc(pl.name)} – Karten zeigen</button><button type="button" class="btn small ghost" data-act="home">Pause – zum Hauptmenü</button></div>`; };
   function menuHTML() {
     const s = store.data.settings;
     return `<h2>Menü</h2><div class="opts" style="margin:14px 0 6px">
-      <div class="opt"><span class="lbl">Punktevorschau<small>zeigt an den Karten, wie sich Nehmen oder Ablegen auf deinen Handwert auswirkt</small></span>${seg('assist', [['1', 'an'], ['0', 'aus']], s.assist ? '1' : '0')}</div>
-      <div class="opt"><span class="lbl">Tempo der Computerzüge</span>${seg('speed', [['langsam', 'gemächlich'], ['normal', 'normal'], ['schnell', 'schnell']], s.speed)}</div>
+      <div class="opt"><span class="lbl">Hilfe<small>${Object.values(HELP).map(([l, d]) => `${l}: ${d}`).join('<br>')}</small></span>${seg('help', HELPS, s.help)}</div>
+      <div class="opt"><span class="lbl">Tempo der Computerzüge</span>${seg('speed', SPEEDS, s.speed)}</div>
       <div class="opt"><span class="lbl">Ton</span>${seg('sound', [['1', 'an'], ['0', 'aus']], s.sound ? '1' : '0')}</div></div>
       <p class="muted" style="font-size:.92rem">Die Partie wird automatisch gespeichert. Im Hauptmenü kannst du sie später fortsetzen.</p>
       <div class="actions"><button type="button" class="btn ghost" data-act="home">Hauptmenü</button><span class="rowbtns"><button type="button" class="btn ghost" data-act="restart">Neu mischen</button><button type="button" class="btn" data-act="close">Weiterspielen</button></span></div>`;
@@ -1995,7 +2148,7 @@ function buildDefs() {
       <h3>Aufbau</h3><p>Alle 63 Karten werden gemischt, jede Person erhält sieben. Der Rest ist der verdeckte Stapel. Die Ablage ist zu Beginn leer.</p>
       <h3>Ein Zug</h3><ol><li><b>Ziehen:</b> die oberste Karte vom Stapel <em>oder</em> eine beliebige offene Karte aus der Ablage.</li>
       <li><b>Ablegen:</b> eine Karte offen in die Ablage. Eine gerade aus der Ablage genommene Karte darf nicht sofort zurück.</li></ol>
-      <h3>Spielende</h3><p>Sobald die 10. Karte in der Ablage liegt, endet das Spiel sofort (einstellbar: 8, 10 oder 12). Wer aus der Ablage nimmt, legt zwar eine Karte ab, die Ablage wächst aber nicht – das zögert das Ende hinaus.</p>
+      <h3>Spielende</h3><p>Sobald die 10. Karte in der Ablage liegt, endet das Spiel sofort (einstellbar: 8, 10 oder 12). Wer aus der Ablage nimmt, legt zwar eine Karte ab, die Ablage wächst aber nicht – das zögert das Ende hinaus. Mit „Letzte Runde zu Ende“ spielen danach noch alle bis zum Ende der laufenden Runde, so hat jede Person gleich viele Züge.</p>
       <h3>Wertung</h3><p>Jede Karte zählt <b>Grundwert + Bonus − Strafe</b>; die Summe ist der Handwert. Alle Wahlmöglichkeiten (Moiren, Proteus, Kronos, Thanatos, Ambrosia) trifft das Spiel automatisch so, dass die Hand den höchsten Wert erreicht. Bei Gleichstand teilen sich die Beteiligten den Sieg.</p>
       <h3>Begriffe</h3><dl>
       <dt>je X</dt><dd>für jede Karte des Typs X in deiner Hand; „andere“ heißt: die Karte selbst zählt nicht mit.</dd>
@@ -2017,7 +2170,7 @@ function buildDefs() {
       <h3>Tipps</h3><ul>
       <li>Alles, was du ablegst, liegt offen – achte darauf, was du den anderen anbietest.</li>
       <li>Karten, die jemand aus der Ablage genommen hat, stehen unter dem Namen dieser Person. So siehst du, was gesammelt wird.</li>
-      <li>Die Punktevorschau zeigt an jeder Karte, wie sich dein Handwert ändert. Du kannst sie im Menü abschalten.</li></ul>
+      <li>Im Menü wählst du die Hilfe: Einführung zeigt an jeder Karte, wie sich dein Handwert ändert, Standard erst auf Knopfdruck, Experte gar nicht.</li></ul>
       <p class="muted">Mechanik nach dem Vorbild von „Fantastische Reiche“; Kartenset „Griechische Mythologie“ v3 mit eigenen Karten und Werten.</p></div>`;
   }
 
@@ -2074,18 +2227,19 @@ function buildDefs() {
     else if (mode === 'replace') ui.stack = [];
     if (!ui.layer) ui.prevFocus = document.activeElement;
     L.innerHTML = `<div class="sheet${wide ? '' : ' narrow'}" role="dialog" aria-modal="true">${kind !== 'curtain' ? '<button type="button" class="ibtn x" data-act="close" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' : ''}${html}</div>`;
-    L.hidden = false; ui.layer = kind; ui.layerArgs = args; ui.layerWide = wide;
+    L.hidden = false; $('#app').inert = true; ui.layer = kind; ui.layerArgs = args; ui.layerWide = wide;
     if (mode !== 'restore') { const f = L.querySelector('.sheet [data-act]:not([data-act=close])') || L.querySelector('.sheet button'); f && f.focus({ preventScroll: true }); }
   }
   function closeLayer(force) {
     if (!ui.layer || (ui.layer === 'curtain' && !force)) return;
+    if (ui.layer === 'tut' && !force) return goHome();
     if (!force && ui.stack.length) {
       const st = ui.stack.pop();
       const html = st.kind === 'lex' ? lexHTML() : st.kind === 'end' ? endHTML(true) : st.kind === 'detail' ? detailHTML(...st.args) : st.kind === 'rules' ? rulesHTML() : null;
       if (html) { openLayer(html, st.kind, st.wide, 'restore', st.args); $('#layer .sheet').scrollTop = st.scroll; return; }
     }
     ui.stack = [];
-    const L = $('#layer'); L.hidden = true; L.innerHTML = ''; ui.layer = null;
+    const L = $('#layer'); L.hidden = true; L.innerHTML = ''; $('#app').inert = false; ui.layer = null;
     if (ui.prevFocus && document.contains(ui.prevFocus)) ui.prevFocus.focus({ preventScroll: true });
     ui.prevFocus = null;
   }
@@ -2095,7 +2249,7 @@ function buildDefs() {
     openLayer(`<h2>${isYou(g, ui.viewer) ? 'Deine Wertung' : 'Wertung von ' + esc(g.cfg.players[ui.viewer].name)}</h2>${scoreListHTML(g.hands[ui.viewer])}`, 'score', false);
   }
   let toastT = 0;
-  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+  function toast(msg, ms = 2200) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 
   // ── Größen und Bewegung ──────────────────────────────────────────────────
   function sizeTable() {
@@ -2104,8 +2258,10 @@ function buildDefs() {
     const narrow = W < 700, gap = narrow ? 6 : 10;
     const hw = Math.max(52, Math.floor(narrow ? Math.min(108, (W - 32 - 3 * gap) / 4, (H * .36 - gap) / (2 * 1.397)) : Math.min(150, (W - 32 - 7 * gap) / 8, H * .27 / 1.397)));
     tbl.style.setProperty('--hw', hw + 'px'); tbl.style.setProperty('--hg', gap + 'px'); tbl.style.setProperty('--dg', gap + 'px');
+    const n = ui.g ? slotCount(ui.g) : 10, cols = n > 10 ? 6 : 5, rows = Math.max(2, Math.ceil(n / cols));
     const mid = $('#mid'), mh = mid.clientHeight - 16, mw = mid.clientWidth - 32;
-    const dw = Math.max(38, Math.floor(Math.min(122, (mw - 5 * gap - (narrow ? 10 : 30)) / 6, (mh - gap - 22) / (2 * 1.397))));
+    const dw = Math.max(38, Math.floor(Math.min(122, (mw - cols * gap - (narrow ? 10 : 30)) / (cols + 1), (mh - (rows - 1) * gap - 22) / (rows * 1.397))));
+    tbl.style.setProperty('--dcols', cols);
     tbl.style.setProperty('--dw', dw + 'px');
   }
   function rects() { const m = new Map(); $$('#scr-game .card[data-cid]').forEach(el => m.set(el.dataset.cid, el.getBoundingClientRect())); return m; }
@@ -2132,7 +2288,7 @@ function buildDefs() {
   // Eine Karte fliegt von einem Element zum anderen (für Computerzüge)
   function fly(fromEl, toEl, html, o = {}) {
     return new Promise(res => {
-      if (!fromEl || !toEl || noMotion()) return res();
+      if (!fromEl || !toEl || noMotion() || !speedK()) return res();
       const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
       const w0 = o.fromSize || a.width, w1 = o.toSize || b.width, wm = Math.max(w0, w1, 40);
       const x0 = a.left + (a.width - w0) / 2, y0 = a.top + (a.height - w0 * 1.397) / 2;
@@ -2182,6 +2338,12 @@ function buildDefs() {
     if (card) onCard(card);
   });
   document.addEventListener('keydown', e => {
+    if (e.key === 'Tab' && ui.layer) { // im Dialog bleiben
+      const f = $$('#layer button:not([disabled]),#layer input,#layer [tabindex="0"]').filter(x => x.offsetParent); if (!f.length) return;
+      const a = f[0], z = f[f.length - 1], at = document.activeElement;
+      if (e.shiftKey ? at === a || !$('#layer').contains(at) : at === z || !$('#layer').contains(at)) { e.preventDefault(); (e.shiftKey ? z : a).focus(); }
+      return;
+    }
     if (e.key === 'Escape') { if (ui.layer) closeLayer(); else hideZoom(); return; }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role=button]:not(button)')) { e.preventDefault(); ui.pointer = 'mouse'; e.target.click(); }
   });
@@ -2213,7 +2375,7 @@ function buildDefs() {
   }
   function setOpt(k, v) {
     const s = store.data.settings;
-    if (k === 'assist') s.assist = v === '1';
+    if (k === 'help') s.help = v;
     if (k === 'speed') s.speed = v;
     if (k === 'sound') s.sound = v === '1';
     store.save(); applySound();
@@ -2231,7 +2393,15 @@ function buildDefs() {
       case 'resume': resume(); break;
       case 'home': goHome(); break;
       case 'go': goFromSetup(); break;
-      case 'kind': case 'lvl': case 'seat-del': case 'seat-add': case 'endat': setupAct(k, el); break;
+      case 'kind': case 'lvl': case 'seat-del': case 'seat-add': case 'endat': case 'fair': setupAct(k, el); break;
+      case 'daily': replaceGame(startDaily); break;
+      case 'replace': { const go = ui.pending; ui.pending = null; closeLayer(true); if (go) go(); break; }
+      case 'tut': startTut(); break;
+      case 'tut-play': closeLayer(true); ui.tut = null; ui.g = null; openSetup(); break;
+      case 'drop-save': store.data.save = null; store.save(); renderTitle(); break;
+      case 'peek': ui.peek = ui.peek === ui.g.turn ? 0 : ui.g.turn; render(); break;
+      case 'tip': if (canAct('draw') || canAct('discard')) openLayer(`<p class="eyebrow">Tipp</p>${tipHTML()}<div class="actions"><span></span><button type="button" class="btn" data-act="close">Alles klar</button></div>`, 'tip', false); break;
+      case 'known': { const p = +el.dataset.p; openLayer(`<h2>Bekannt von ${esc(ui.g.cfg.players[p].name)}</h2><p class="muted">Diese Karten wurden offen aus der Ablage genommen.</p><div class="res-cards">${ui.g.known[p].map(id => cardHTML(id, { zone: 'known', owner: p, interactive: true })).join('')}</div>`, 'known', false); break; }
       case 'rules': openLayer(rulesHTML(), 'rules'); break;
       case 'lexicon': openLayer(lexHTML(), 'lex'); break;
       case 'close': closeLayer(); break;
@@ -2243,7 +2413,8 @@ function buildDefs() {
       case 'set': setOpt(el.dataset.k, el.dataset.v); break;
       case 'sound': setOpt('sound', store.data.settings.sound ? '0' : '1'); break;
       case 'restart':
-        if (el.dataset.armed) { closeLayer(true); startGame(ui.g.cfg); }
+        if (ui.tut) startTut();
+        else if (el.dataset.armed) { closeLayer(true); startGame(ui.g.cfg); }
         else { el.dataset.armed = '1'; el.textContent = 'Wirklich neu mischen?'; }
         break;
       case 'again': closeLayer(true); startGame(ui.g.cfg); break;
@@ -2281,7 +2452,7 @@ function buildDefs() {
     document.documentElement.lang = 'de';
     store.load(); buildDefs(); drawSky(); applySound();
     const g = data && data.g;
-    if (g && g.v === 1 && Array.isArray(g.hands)) {
+    if (g && !checkState(g)) {
       ui.g = g; ui.viewer = hotseat(g) ? null : selfIdx(g); ui.statsDone = g.phase === 'end';
       show('game'); render(); step();
     } else { show('title'); renderTitle(); }
