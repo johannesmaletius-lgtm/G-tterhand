@@ -97,15 +97,15 @@ Dazu kommt **ein** Farbakzent je Kartentyp, sparsam in Stoff, Licht oder Hinterg
 
 ## Paket D: Helden (9)
 
-- [ ] `herakles.webp` **Herakles** (Held): muskulöser bärtiger Mann, der Löwenkopf des Fells liegt als Kapuze über seinem Haar. Große Keule auf der Schulter, roter Stoff.
-- [ ] `perseus.webp` **Perseus** (Held): junger Mann mit geflügeltem Helm und Sichelschwert, hebt einen spiegelblank polierten Rundschild. Im Schild spiegelt sich schemenhaft ein Schlangenhaupt.
-- [ ] `odysseus.webp` **Odysseus** (Held): wettergegerbter Mann mit Bart und spitzer Filzkappe (Pilos) am Steuerruder, Tau um den Arm. Dahinter ein geblähtes Segel und Meer.
-- [ ] `achilles.webp` **Achilles** (Held): blonder Krieger in glänzender Bronzerüstung, großer reich verzierter Rundschild neben ihm auf Brusthöhe, Speer, roter Umhang, Helm unter dem Arm. Kein Pfeil im Bild.
-- [ ] `theseus.webp` **Theseus** (Held): junger Mann mit kurzem Schwert in einem engen steinernen Gang, in der anderen Hand ein roter Faden, der ins Dunkel führt. Kein Minotaurus zu sehen.
-- [ ] `jason.webp` **Jason** (Held): junger Anführer am Bug des Schiffs Argo, eine Hand zeigt nach vorn, nur eine Sandale. Große Galionsfigur neben ihm. Das Goldene Vlies nicht zeigen, es hat eine eigene Karte.
-- [ ] `orpheus.webp` **Orpheus** (Held): zarter junger Mann mit geschlossenen Augen, spielt und singt, Leier an der Brust. Hinter ihm der dunkle Höhleneingang zur Unterwelt. Die Person ist groß, die Leier zweitrangig.
-- [ ] `bellerophon.webp` **Bellerophon** (Held): Krieger mit langem Speer im Ansturm, blickt nach unten, Wind im roten Umhang, hoch über den Wolken. Von seinem Pferd nur Mähne und ein Stück weißer Flügel am unteren Rand.
-- [ ] `ikarus.webp` **Ikarus** (Held): junger Erwachsener im Flug, Arme ausgebreitet, große Flügel aus Federn und Wachs an Lederriemen. Einzelne Federn lösen sich, grelle Sonne oben, Meer tief unten.
+- [x] `herakles.webp` **Herakles** (Held): muskulöser bärtiger Mann, der Löwenkopf des Fells liegt als Kapuze über seinem Haar. Große Keule auf der Schulter, roter Stoff.
+- [x] `perseus.webp` **Perseus** (Held): junger Mann mit geflügeltem Helm und Sichelschwert, hebt einen spiegelblank polierten Rundschild. Im Schild spiegelt sich schemenhaft ein Schlangenhaupt.
+- [x] `odysseus.webp` **Odysseus** (Held): wettergegerbter Mann mit Bart und spitzer Filzkappe (Pilos) am Steuerruder, Tau um den Arm. Dahinter ein geblähtes Segel und Meer.
+- [x] `achilles.webp` **Achilles** (Held): blonder Krieger in glänzender Bronzerüstung, großer reich verzierter Rundschild neben ihm auf Brusthöhe, Speer, roter Umhang, Helm unter dem Arm. Kein Pfeil im Bild.
+- [x] `theseus.webp` **Theseus** (Held): junger Mann mit kurzem Schwert in einem engen steinernen Gang, in der anderen Hand ein roter Faden, der ins Dunkel führt. Kein Minotaurus zu sehen.
+- [x] `jason.webp` **Jason** (Held): junger Anführer am Bug des Schiffs Argo, eine Hand zeigt nach vorn, nur eine Sandale. Große Galionsfigur neben ihm. Das Goldene Vlies nicht zeigen, es hat eine eigene Karte.
+- [x] `orpheus.webp` **Orpheus** (Held): zarter junger Mann mit geschlossenen Augen, spielt und singt, Leier an der Brust. Hinter ihm der dunkle Höhleneingang zur Unterwelt. Die Person ist groß, die Leier zweitrangig.
+- [x] `bellerophon.webp` **Bellerophon** (Held): Krieger mit langem Speer im Ansturm, blickt nach unten, Wind im roten Umhang, hoch über den Wolken. Von seinem Pferd nur Mähne und ein Stück weißer Flügel am unteren Rand.
+- [x] `ikarus.webp` **Ikarus** (Held): junger Erwachsener im Flug, Arme ausgebreitet, große Flügel aus Federn und Wachs an Lederriemen. Einzelne Federn lösen sich, grelle Sonne oben, Meer tief unten.
 
 ## Paket E: Monster (7)
 
