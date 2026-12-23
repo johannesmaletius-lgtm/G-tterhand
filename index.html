@@ -305,6 +305,29 @@ button.chip:hover{filter:brightness(1.15)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;padding:8px 16px;border-radius:999px;background:rgba(9,13,30,.95);border:1px solid rgba(214,170,79,.5);color:var(--star);font-size:.95rem;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* James UX – presentation only */
+.ux-progress{display:flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ux-progress strong{color:var(--gold-hi)}
+.ux-progress small{font-size:.77rem;color:var(--mist)}
+.known-mobile{display:none}
+.ux-hint{border:1px solid rgba(214,170,79,.45);border-radius:999px;color:var(--gold-hi);background:rgba(9,14,32,.7);padding:8px 13px;font:inherit;font-size:.85rem;cursor:pointer}
+.ux-hint[aria-pressed=true]{background:rgba(214,170,79,.18)}
+.ux-mode-note{font-size:.84rem;margin:6px 0;color:var(--mist)}
+.ux-tutorial{display:grid;gap:18px}
+.ux-steps{display:flex;gap:6px}.ux-steps i{height:4px;flex:1;background:rgba(214,170,79,.2);border-radius:5px}.ux-steps i.on{background:var(--gold)}
+.ux-cardrow{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;align-items:center}
+.ux-cardrow .card{--cw:clamp(72px, 17vw, 124px)}
+.ux-choice{border:1px solid var(--gold);background:transparent;border-radius:12px;padding:4px;color:var(--gold-hi);cursor:pointer;display:grid;justify-items:center;gap:6px}
+.ux-choice:focus-visible,.known-mobile:focus-visible,.ux-hint:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+.ux-public-list{display:grid;gap:10px}.ux-public-list button{min-height:44px;text-align:left;padding:10px 14px}
+@media(max-width:640px){
+ .track .pips{display:none}.track{justify-content:flex-start}.ux-progress{display:grid;gap:1px}.ux-progress small{font-size:.7rem}.ux-progress strong{font-size:.92rem}
+ .known-mobile{display:block;grid-column:1/-1;min-height:32px;text-align:left;padding:4px 8px;border:1px solid rgba(214,170,79,.38);border-radius:6px;background:rgba(214,170,79,.06);color:var(--gold-hi);font-size:.77rem}
+ .status{font-size:.88rem;gap:5px;padding:4px 8px}.ux-hint{min-height:32px;padding:5px 10px}
+ .opps{max-height:24vh;overflow-y:auto;align-content:flex-start}
+}
+@media(max-width:360px){.topbar{gap:4px;padding:4px 5px}.tools{gap:2px}.tools .ibtn{width:30px;height:34px}.ux-progress small{font-size:.63rem}}
 </style>
 </head>
 <body>
@@ -329,6 +352,7 @@ button.chip:hover{filter:brightness(1.15)}
       <div class="menu">
         <button class="btn" type="button" data-act="resume" id="btn-resume" hidden>Partie fortsetzen</button>
         <button class="btn" type="button" data-act="setup">Neues Spiel</button>
+        <button class="btn ghost" type="button" data-act="tutorial">Kurz einspielen</button>
         <button class="btn ghost" type="button" data-act="rules">Regeln</button>
         <button class="btn ghost" type="button" data-act="lexicon">Kartenlexikon</button>
       </div>
@@ -1489,6 +1513,13 @@ function buildDefs() {
     save() { if (TEST) return; try { localStorage.setItem(LS, JSON.stringify(this.data)); } catch (e) { /* Speicher voll oder gesperrt */ } },
   };
   const speedK = () => SPEED[store.data.settings.speed] || 1;
+  const assistMode = () => ['explain','hint','off'].includes(store.data.settings.assistMode) ? store.data.settings.assistMode : store.data.settings.assist === false ? 'off' : 'hint';
+  const assists = () => assistMode() !== 'off';
+  const hintKey = () => ui.g ? [ui.g.cur,ui.g.phase,ui.g.log.length,ui.viewer].join(':') : '';
+  const compareOn = () => assists() && ui.compareKey === hintKey();
+  const modeText = () => ({explain:'Erklärt auf Wunsch eine konkrete Kombination.',hint:'Handwert sichtbar; Vergleiche nur auf Wunsch.',off:'Keine Handwert-Hilfe bis zur Endwertung.'})[assistMode()];
+  const assistOpt = () => `<div class="opt"><span class="lbl">Spielhilfe<small class="ux-modetext">${modeText()}</small></span>${seg('assistMode', [['explain','Erklären'],['hint','Hinweis'],['off','Experte']], assistMode())}</div>`;
+
 
   // ── Zustand ──────────────────────────────────────────────────────────────
   const ui = { screen: 'title', g: null, viewer: null, busy: false, curtain: false, token: 0, setup: null, layer: null, layerArgs: null, layerWide: true, stack: [], pointer: 'mouse', prevFocus: null,
@@ -1623,15 +1654,15 @@ function buildDefs() {
       const hand = g.hands[owner];
       if (!hand.includes(id)) return '';
       const whose = isYou(g, owner) ? 'In deiner Hand' : `In der Hand von ${esc(g.cfg.players[owner].name)}`;
-      if (hand.length === HAND_SIZE) return scoreBox(bestResult(hand).S.find(x => x.id === id), whose);
+      if (hand.length === HAND_SIZE && (zone === 'end' || assists())) return scoreBox(bestResult(hand).S.find(x => x.id === id), whose);
       if (g.phase === 'discard' && g.cur === owner) {
         if (id === g.taken) return box('Diese Karte hast du gerade aus der Ablage genommen. Sie bleibt bis zu deinem nächsten Zug auf der Hand.');
-        if (!store.data.settings.assist) return box('Wähle eine Karte zum Ablegen.');
-        const v = score(hand.filter(x => x !== id)), best = discardOptions(hand, g.taken)[0].v;
-        return box(`Ablegen → Handwert <span class="big">${v}</span>${v === best ? ' <span class="pos">beste Wahl</span>' : ` <span class="muted">(${sgn(v - best)} zur besten Wahl)</span>`}`);
+        if (!compareOn()) return box('Wähle eine Karte zum Ablegen.');
+        const v = score(hand.filter(x => x !== id));
+        return box(`Ablegen → Handwert <span class="big">${v}</span>`);
       }
     }
-    if (zone === 'discard' && canAct('draw') && store.data.settings.assist) {
+    if (zone === 'discard' && canAct('draw') && compareOn()) {
       const hand = g.hands[ui.viewer], cur = score(hand), o = discardOptions([...hand, id], id)[0];
       return box(`Nehmen → bestes Ergebnis <span class="big">${o.v}</span> <span class="${o.v > cur ? 'pos' : o.v < cur ? 'neg' : 'muted'}">(${sgn(o.v - cur)})</span><br><span class="muted">danach ${esc(CARD[o.d].name)} ablegen</span>`);
     }
@@ -1709,7 +1740,7 @@ function buildDefs() {
       <h3>Regeln und Hilfen</h3>
       <div class="opts">
         <div class="opt"><span class="lbl">Spielende<small>sobald so viele Karten offen in der Ablage liegen</small></span>${seg('endAt', [[8, '8'], [10, '10 · Standard'], [12, '12']], s.endAt, 'endat')}</div>
-        <div class="opt"><span class="lbl">Punktevorschau<small>zeigt an den Karten, wie sich Nehmen oder Ablegen auf deinen Handwert auswirkt</small></span>${seg('assist', [['1', 'an'], ['0', 'aus']], st.assist ? '1' : '0')}</div>
+        ${assistOpt()}
         <div class="opt"><span class="lbl">Tempo der Computerzüge</span>${seg('speed', [['langsam', 'gemächlich'], ['normal', 'normal'], ['schnell', 'schnell']], st.speed)}</div>
       </div>
       <div class="actions"><button type="button" class="btn ghost" data-act="home">Zurück</button><button type="button" class="btn" data-act="go"${nh === 0 ? ' disabled' : ''}>Karten mischen</button></div>`;
@@ -1740,7 +1771,7 @@ function buildDefs() {
   function startGame(cfg) {
     ui.token++;
     const g = newGame(JSON.parse(JSON.stringify(cfg)), (Math.random() * 2147483647) >>> 0);
-    ui.g = g; ui.statsDone = false; ui.busy = false; ui.curtain = false;
+    ui.g = g; ui.compareKey = null; ui.statsDone = false; ui.busy = false; ui.curtain = false;
     ui.viewer = hotseat(g) ? null : selfIdx(g);
     closeLayer(true); show('game'); save();
     render(); dealIn(); sfx.shuffle();
@@ -1749,7 +1780,7 @@ function buildDefs() {
   }
   function resume() {
     const sv = store.data.save; if (!sv) return;
-    ui.token++; ui.g = sv; ui.busy = false; ui.curtain = false; ui.statsDone = false;
+    ui.token++; ui.compareKey = null; ui.g = sv; ui.busy = false; ui.curtain = false; ui.statsDone = false;
     ui.viewer = hotseat(sv) ? null : selfIdx(sv);
     show('game'); render(); step();
   }
@@ -1841,7 +1872,7 @@ function buildDefs() {
     let pips = '';
     for (let j = 0; j < n; j++) pips += `<i class="pip${j < k ? ' on' : ''}${j === n - 1 ? ' end' : ''}"></i>`;
     const left = n - k;
-    return `<div class="pips" role="img" aria-label="${k} von ${n} Karten in der Ablage">${pips}</div><span class="lbl">${g.phase === 'end' ? 'Spielende' : `Runde ${roundOf(g)}<span> · noch ${left} ${left === 1 ? 'Karte' : 'Karten'} bis zum Ende</span>`}</span>`;
+    return `<div class="pips" role="img" aria-label="${k} von ${n} Karten in der Ablage">${pips}</div><div class="ux-progress"><strong>${k}/${n} · Rd. ${roundOf(g)}</strong><small title="Nur ein Stapelzug mit anschließender Ablage lässt den Zähler steigen.">${g.phase === 'end' ? 'Spielende' : left === 1 ? '1 bis zum Schluss' : `Noch ${left} bis Schluss`}</small></div>`;
   }
   function lastActHTML(p) {
     const g = ui.g;
@@ -1864,20 +1895,20 @@ function buildDefs() {
     return `<div class="opp${g.cur === p && g.phase !== 'end' ? ' active' : ''}" data-opp="${p}">
       <span class="coin${hum ? ' human' : ''}">${esc(initial(pl.name))}</span>
       <div style="min-width:0"><div class="nm">${esc(pl.name)}</div><div class="lv">${hum ? 'Mensch' : 'KI · ' + LEVELS[pl.level][0]}<span class="backs" aria-label="${g.hands[p].length} Karten">${'<i></i>'.repeat(g.hands[p].length)}</span></div></div>
-      <div class="act">${lastActHTML(p)}</div>${known ? `<div class="known" title="Aus der Ablage genommen – für alle sichtbar">${known}</div>` : ''}</div>`;
+      <div class="act">${lastActHTML(p)}</div>${known ? `<div class="known" title="Aus der Ablage genommen – für alle sichtbar">${known}</div><button class="known-mobile" data-act="public-cards" data-owner="${p}" type="button">Bekannt (${g.known[p].length}) · ansehen</button>` : '<span class="known-mobile">Keine bekannten Karten</span>'}</div>`;
   }
   function midHTML() {
-    const g = ui.g, n = g.cfg.endAt, canDraw = canAct('draw'), assist = canDraw && store.data.settings.assist;
-    const deltas = {}; let bestC = null, bestD = 0;
+    const g = ui.g, n = g.cfg.endAt, canDraw = canAct('draw'), assist = canDraw && compareOn();
+    const deltas = {};
     if (assist) {
       const hand = g.hands[ui.viewer], cur = score(hand);
-      for (const c of g.discard) { const d = discardOptions([...hand, c], c)[0].v - cur; deltas[c] = d; if (d > bestD) { bestD = d; bestC = c; } }
+      for (const c of g.discard) { const d = discardOptions([...hand, c], c)[0].v - cur; deltas[c] = d; }
     }
     let slots = '';
     for (let j = 0; j < n; j++) {
       const c = g.discard[j];
       if (c) {
-        const badge = assist ? `<span class="badge b-delta${deltas[c] < 0 ? ' neg' : deltas[c] === 0 ? ' zero' : ''}${c === bestC ? ' best' : ''}">${sgn(deltas[c])}</span>` : '';
+        const badge = assist ? `<span class="badge b-delta${deltas[c] < 0 ? ' neg' : deltas[c] === 0 ? ' zero' : ''}">${sgn(deltas[c])}</span>` : '';
         slots += `<div class="slot" data-slot="${j}">${cardHTML(c, { zone: 'discard', interactive: true, cls: canDraw ? 'can' : '', badges: badge })}</div>`;
       } else slots += `<div class="slot${j === g.discard.length ? ' next' : ''}${j === n - 1 ? ' end' : ''}" data-slot="${j}">${j === n - 1 ? '' : j + 1}</div>`;
     }
@@ -1899,10 +1930,11 @@ function buildDefs() {
     const v = ui.viewer;
     if (v != null) {
       const hand = g.hands[v];
-      if (hand.length === HAND_SIZE) pill = `<button type="button" class="scorepill" data-act="breakdown" aria-label="Wertung anzeigen"><small>Handwert</small><strong>${score(hand)}</strong></button>`;
-      else if (store.data.settings.assist) pill = `<button type="button" class="scorepill" data-act="breakdown" aria-label="Wertung anzeigen"><small>nach bestem Ablegen</small><strong>${discardOptions(hand, g.taken)[0].v}</strong></button>`;
+      if (hand.length === HAND_SIZE && assists()) pill = `<button type="button" class="scorepill" data-act="breakdown" aria-label="Wertung anzeigen"><small>Handwert</small><strong>${score(hand)}</strong></button>`;
+      else if (compareOn() && hand.length !== HAND_SIZE) pill = `<button type="button" class="scorepill" data-act="breakdown" aria-label="Wertung anzeigen"><small>nach bestem Ablegen</small><strong>${discardOptions(hand, g.taken)[0].v}</strong></button>`;
     }
-    return `<span>${msg}</span>${pill}`;
+    const action = (canAct('draw') || canAct('discard')) && assists() ? `<button class="ux-hint" type="button" data-act="${assistMode()==='explain'?'explain-hint':'compare'}" aria-pressed="${compareOn()}">${assistMode()==='explain'?'Kombination erklären':compareOn()?'Vergleich ausblenden':'Handwerte vergleichen'}</button>${assistMode()==='explain'?'<button class="ux-hint" type="button" data-act="compare" aria-pressed="'+compareOn()+'">Vergleich</button>':''}` : '';
+    return `<span>${msg}</span>${pill}${action}`;
   }
   function handHTML() {
     const g = ui.g, v = ui.viewer;
@@ -1914,13 +1946,13 @@ function buildDefs() {
     const ids = sortHand(own, mine ? g.drawn : null);
     const discarding = canAct('discard');
     let res = null, opts = null;
-    if (own.length === HAND_SIZE) res = bestResult(own);
-    else if (discarding && store.data.settings.assist) { const all = discardOptions(own, g.taken); opts = { _best: all[0].v }; all.forEach(o => { opts[o.d] = o.v; }); }
+    if (own.length === HAND_SIZE && assists()) res = bestResult(own);
+    else if (discarding && compareOn()) { const all = discardOptions(own, g.taken); opts = {}; all.forEach(o => { opts[o.d] = o.v; }); }
     return {
       cls: 'hand', html: ids.map(id => {
         let badges = '', cls = '', base = null;
         if (res) { const s = res.S.find(x => x.id === id); badges += ptsBadge(s); base = s.base; }
-        if (opts && opts[id] != null) badges += `<span class="badge b-delta zero${opts[id] === opts._best ? ' best' : ''}">→ ${opts[id]}</span>`;
+        if (opts && opts[id] != null) badges += `<span class="badge b-delta zero">→ ${opts[id]}</span>`;
         if (mine && id === g.drawn && id !== g.taken) badges += '<span class="badge b-new" style="left:50%;right:auto;top:auto;bottom:-.55em;transform:translateX(-50%)">neu</span>';
         if (mine && id === g.taken) { badges += '<span class="badge b-lock">bleibt</span>'; cls = 'locked'; }
         else if (discarding) cls = 'can';
@@ -1930,8 +1962,9 @@ function buildDefs() {
   }
   function scoreListHTML(hand) {
     if (!hand) return '<p class="muted">Die Karten sind verdeckt.</p>';
+    if (!assists() && ui.g.phase !== 'end') return '<p class="muted">Im Expertenmodus siehst du die vollständige Wertung nach der Partie.</p>';
     if (hand.length !== HAND_SIZE) {
-      if (!store.data.settings.assist) return '<p class="muted">Lege eine Karte ab – danach steht hier die Wertung.</p>';
+      if (!compareOn()) return '<p class="muted">Lege eine Karte ab oder öffne den Vergleich.</p>';
       const opts = discardOptions(hand, ui.g.taken);
       return `<p class="muted" style="margin:0 0 6px">Handwert, je nachdem was du ablegst:</p><div class="brk">${opts.map(o => `<div class="brk-row"><div class="nm"><i class="dot" style="--tc:var(--c-${TKEY[CARD[o.d].types[0]]})"></i><span>${esc(CARD[o.d].name)} ablegen</span></div><span class="v">${o.v}</span></div>`).join('')}</div>`;
     }
@@ -1982,7 +2015,7 @@ function buildDefs() {
   function menuHTML() {
     const s = store.data.settings;
     return `<h2>Menü</h2><div class="opts" style="margin:14px 0 6px">
-      <div class="opt"><span class="lbl">Punktevorschau<small>zeigt an den Karten, wie sich Nehmen oder Ablegen auf deinen Handwert auswirkt</small></span>${seg('assist', [['1', 'an'], ['0', 'aus']], s.assist ? '1' : '0')}</div>
+      ${assistOpt()}
       <div class="opt"><span class="lbl">Tempo der Computerzüge</span>${seg('speed', [['langsam', 'gemächlich'], ['normal', 'normal'], ['schnell', 'schnell']], s.speed)}</div>
       <div class="opt"><span class="lbl">Ton</span>${seg('sound', [['1', 'an'], ['0', 'aus']], s.sound ? '1' : '0')}</div></div>
       <p class="muted" style="font-size:.92rem">Die Partie wird automatisch gespeichert. Im Hauptmenü kannst du sie später fortsetzen.</p>
@@ -2081,7 +2114,7 @@ function buildDefs() {
     if (!ui.layer || (ui.layer === 'curtain' && !force)) return;
     if (!force && ui.stack.length) {
       const st = ui.stack.pop();
-      const html = st.kind === 'lex' ? lexHTML() : st.kind === 'end' ? endHTML(true) : st.kind === 'detail' ? detailHTML(...st.args) : st.kind === 'rules' ? rulesHTML() : null;
+      const html = st.kind === 'lex' ? lexHTML() : st.kind === 'end' ? endHTML(true) : st.kind === 'detail' ? detailHTML(...st.args) : st.kind === 'rules' ? rulesHTML() : st.kind === 'public' ? publicHTML(st.args[0]) : null;
       if (html) { openLayer(html, st.kind, st.wide, 'restore', st.args); $('#layer .sheet').scrollTop = st.scroll; return; }
     }
     ui.stack = [];
@@ -2211,9 +2244,37 @@ function buildDefs() {
     }
     openDetail(id, zone, owner);
   }
+  function explainHint() {
+    const hand = ui.g.hands[ui.viewer];
+    const sample = canAct('discard') ? hand.filter(id=>id!==ui.g.taken) : hand;
+    const r = hand.length === HAND_SIZE ? bestResult(hand) : null;
+    const rule = r && r.S.flatMap(x=>x.bonusParts.map(b=>({name:x.def.name,why:b.why,v:b.v}))).sort((a,b)=>b.v-a.v)[0];
+    const card = CARD[sample.find(id=>CARD[id].bonus)||sample[0]];
+    const explanation = rule ? `<h3>${esc(rule.name)}</h3><div class="box">Aktiver Bonus: ${esc(rule.why)} · +${rule.v} Punkte.</div><p>Prüfe, welche Karten diese Verbindung erhalten und welche neuen Karten sie erweitern könnten.</p>` : `<h3>${esc(card.name)}</h3><div class="box">${fmt(card.bonus || 'Prüfe die Grundwerte und Strafen deiner Karten.')}</div><p>Suche nach passenden Typen oder Namen. Die Karte mit dem höchsten Grundwert ist nicht automatisch die beste Wahl.</p>`;
+    openLayer(`<p class="eyebrow">Ein Denkanstoß</p><h2>Verbindungen erkennen</h2>${explanation}<p class="muted">Du entscheidest selbst, ob du auf eine zukünftige Kombination spekulierst.</p><button class="btn" type="button" data-act="close">Zurück zum Zug</button>`,'hint',false);
+  }
+  function publicHTML(p) {
+    const g=ui.g;
+    if(!g || !g.known[p]) return '';
+    return `<p class="eyebrow">Öffentliche Information</p><h2>${esc(g.cfg.players[p].name)} · bekannt</h2><p>Nur Karten, die aus der offenen Ablage aufgenommen wurden.</p><div class="ux-public-list">${g.known[p].map(id=>`<button class="kchip" data-peek="${id}" data-owner="${p}" type="button">${esc(CARD[id].name)}</button>`).join('') || '<p class="muted">Keine bekannten Karten.</p>'}</div>`;
+  }
+  function publicCards(p) {openLayer(publicHTML(p),'public',false,'replace',[p]);}
+  let tutorialStep=0;
+  function tutorialHTML() {
+    const lessons=[
+      ['Ziehe eine Karte','Sieben Karten sind deine Hand. Tippe auf den Stapel, um eine achte zu ziehen.',`<button class="ux-choice" data-act="tutorial-next" type="button">${backHTML()}<span>Stapel ziehen</span></button>`,'7 → 8 Karten · Ablage 0'],
+      ['Lege eine Karte ab','Du hast nun acht Karten. Lege in dieser Beispielhand Poseidon ab, dem ohne Meer eine Strafe droht.',`<button class="ux-choice" data-act="tutorial-next" type="button">${cardHTML('poseidon')}<span>Ablegen</span></button>`,'8 → 7 Karten · Ablage 1'],
+      ['Nimm eine offene Karte','Ein Gegner hat Hera abgelegt. Nimm sie jetzt anstelle eines Stapelzugs.',`<button class="ux-choice" data-act="tutorial-next" type="button">${cardHTML('hera')}<span>Hera nehmen</span></button>`,'7 → 8 Karten · Ablage 2 → 1'],
+      ['Die aufgenommene Karte bleibt','Hera passt zu Zeus: Hera erhält +14, wenn Zeus in deiner Hand ist. Die soeben genommene Hera darf nicht sofort zurück. Wähle stattdessen eine andere Karte.',`<div class="ux-choice" aria-label="Hera gesperrt">${cardHTML('hera')}<span>🔒 Bleibt</span></div><button class="ux-choice" data-act="tutorial-next" type="button">${cardHTML('athene')}<span>Eine andere ablegen</span></button>`,'8 → 7 Karten · Ablage 1 → 2'],
+      ['Bereit für die Götterhand','Ein Stapelzug mit anschließender Ablage lässt die Ablage wachsen. Ein Tausch mit der Ablage nicht. Die letzte freie Stelle beendet die Partie. Deine Kombinationen entscheiden jetzt!',`<div>${cardHTML('zeus')}</div><div>${cardHTML('hera')}</div>`,'Beispiel beendet · Kein echter Spielstand verändert']
+    ];
+    const [title,copy,visual,meta]=lessons[tutorialStep];
+    return `<div class="ux-tutorial"><p class="eyebrow">Kurze Einführung · ${tutorialStep+1}/5</p><div class="ux-steps">${lessons.map((_,i)=>`<i class="${i<=tutorialStep?'on':''}"></i>`).join('')}</div><h2>${title}</h2><p>${copy}</p><div class="ux-cardrow">${visual}</div><p class="ux-mode-note">${meta}</p><div class="actions"><button type="button" class="btn ghost" data-act="close">${tutorialStep===4?'Zum Hauptmenü':'Überspringen'}</button>${tutorialStep===4?'<button type="button" class="btn" data-act="setup">Neue Partie</button>':''}</div></div>`;
+  }
   function setOpt(k, v) {
     const s = store.data.settings;
     if (k === 'assist') s.assist = v === '1';
+    if (k === 'assistMode' && ['explain','hint','off'].includes(v)) {s.assistMode=v; s.assist=v!=='off'; ui.compareKey=null; $$('.ux-modetext').forEach(el=>el.textContent=modeText());}
     if (k === 'speed') s.speed = v;
     if (k === 'sound') s.sound = v === '1';
     store.save(); applySound();
@@ -2227,6 +2288,11 @@ function buildDefs() {
   }
   function act(k, el) {
     switch (k) {
+      case 'tutorial': tutorialStep=0; openLayer(tutorialHTML(),'tutorial',false); break;
+      case 'tutorial-next': tutorialStep=Math.min(4,tutorialStep+1); openLayer(tutorialHTML(),'tutorial',false); break;
+      case 'public-cards': publicCards(+el.dataset.owner); break;
+      case 'explain-hint': if (assistMode()==='explain' && (canAct('draw')||canAct('discard'))) explainHint(); break;
+      case 'compare': if(assists() && (canAct('draw')||canAct('discard'))){ui.compareKey=compareOn()?null:hintKey(); render();} break;
       case 'setup': closeLayer(true); openSetup(); break;
       case 'resume': resume(); break;
       case 'home': goHome(); break;
