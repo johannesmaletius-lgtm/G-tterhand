@@ -21,7 +21,7 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
     return z.flatMap(([n, a], i) => z.slice(i + 1).filter(([, b]) => Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1 && Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1).map(([m]) => n + '/' + m)).join(', ');
   });
   const passt = async (p, tag) => { assert.equal(await cut(p), 0, tag + ': Ablage oder Stapel verdeckt'); assert.equal(await overlap(p), '', tag + ': überdeckt sich'); };
-  const only = process.argv[3]; // z. B. experte6
+  const only = process.argv[3]; // nur ein Teil: partie, experte, drei oder stand (so laufen sie nebeneinander)
   const shot = async (p, n) => { if (out) await p.screenshot({ path: path.join(out, n + '.png') }); };
   const noScroll = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   // Maus legt sofort ab, Tippen öffnet erst die Karte: am Handy also immer tap(), click() wäre auch dort eine Maus
@@ -32,7 +32,7 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
     await legAb(p, maus); return true;
   };
   for (const [w, h, touch] of [[1366, 768, false], [390, 844, true], [320, 640, true]]) {
-    if (only) continue;
+    if (only && only !== 'partie') break;
     const p = await open(w, h, touch), tag = w + 'px';
     await shot(p, tag + '-titel');
     // Einführung
@@ -48,7 +48,7 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
     const d0 = await data(p); assert.ok(!d0 || (!d0.save && !d0.stats.played), 'Einführung bleibt ohne Spur');
     await act(p, 'tut-play');
     // Partie
-    await p.click('[data-act="set"][data-k="speed"][data-v="sofort"]'); await p.click('[data-act="fair"][data-v="1"]'); await p.click('[data-act="endat"][data-v="12"]'); await shot(p, tag + '-einrichten'); await act(p, 'go');
+    await p.click('#fein summary'); await p.click('[data-act="set"][data-k="speed"][data-v="sofort"]'); await p.click('[data-act="fair"][data-v="1"]'); await p.click('[data-act="endat"][data-v="12"]'); await shot(p, tag + '-einrichten'); await act(p, 'go');
     await turn(p, !touch); await p.waitForSelector('#deck.can');
     assert.equal(await p.locator('.mid .b-delta').count(), 0, 'Standard zeigt keine Vorschau von selbst');
     await act(p, 'peek'); assert.ok(await p.locator('.mid .b-delta').count() > 0); await shot(p, tag + '-vorschau');
@@ -72,6 +72,7 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
   }
   // Experte zu sechst: keine Zahlen zur Hand bis zum Ende, alles passt auf den Schirm
   for (const [w, h, touch] of [[1366, 768, false], [768, 1024, true], [390, 844, true], [320, 568, true], [844, 390, true]]) {
+    if (only && only !== 'experte') break;
     const p = await open(w, h, touch, { settings: { help: 'experte', speed: 'sofort' } }), tag = `experte6-${w}px`;
     await act(p, 'setup'); for (let i = 0; i < 3; i++) await act(p, 'seat-add'); await act(p, 'go');
     for (let i = 0; i < 3; i++) await turn(p, !touch);
@@ -83,12 +84,15 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
   }
   // Zu dritt am Handy, hoch und quer: nichts überdeckt sich, die Ablage nutzt den Platz
   for (const [w, h, min] of [[390, 844, 60], [375, 667, 48], [667, 375, 44], [844, 390, 60]]) {
+    if (only && only !== 'drei') break;
     const p = await open(w, h, true, { settings: { speed: 'sofort' } }), tag = `drei-${w}px`;
     await act(p, 'setup'); await act(p, 'go');
     for (let i = 0; i < 3 && await turn(p, false); i++) if (!await p.locator('.res').count()) { await p.waitForSelector('#deck.can, .res'); await passt(p, tag); }
     const b = await p.evaluate(() => document.querySelector('.slot').offsetWidth); assert.ok(b >= min, `${tag}: Ablage nur ${b} Pixel breit`);
     await shot(p, tag); await p.context().close(); console.log('ok', tag);
   }
+  const fertig = async () => { assert.deepEqual(errs, []); await b.close(); console.log('Browsertest grün' + (only ? ': ' + only : '')); };
+  if (only && only !== 'stand') return fertig();
   // Bekannte Karten am Handy, alter und kaputter Spielstand
   const mk = await open(390, 844, true); await act(mk, 'setup'); await act(mk, 'go'); await mk.waitForFunction(() => { const d = JSON.parse(localStorage.getItem('goetterhand-v1')); return d && d.save; });
   const st = (await data(mk)); await mk.context().close();
@@ -103,5 +107,5 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
   const bad = structuredClone(g); bad.deck.pop();
   const q = await open(390, 844, true, { save: bad }); assert.ok(await q.locator('#save-note').isVisible()); assert.ok(!await q.locator('#btn-resume').isVisible()); await shot(q, 'kaputt'); await act(q, 'drop-save'); assert.equal((await data(q)).save, null);
   console.log('ok kaputter Spielstand');
-  assert.deepEqual(errs, []); await b.close(); console.log('Browsertest grün');
+  await fertig();
 })().catch(e => { console.error(e); process.exit(1); });
