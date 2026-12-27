@@ -216,7 +216,8 @@ button.scorepill:hover{background:rgba(214,170,79,.12)}
 .c-name{font-family:var(--f-sc);font-size:10cqi;line-height:1.02;text-align:center;letter-spacing:.01em;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .c-art{position:relative;flex:1;min-height:0;border-radius:2cqi;overflow:hidden;background:var(--terra);box-shadow:0 0 0 .7cqi var(--glaze)}
 .c-art svg,.c-art img{position:absolute;inset:0;width:100%;height:100%;display:block}
-.c-art img{object-fit:cover}
+.c-art img{object-fit:cover;opacity:0}
+.c-art.img img{opacity:1}
 .c-art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:max(5px,8%);border-top:1px solid var(--glaze);background:#b85a2e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M0 7.2H12M2 7.2V1H10V5.2H5V3H7.6' fill='none' stroke='%231b1310' stroke-width='1.2'/%3E%3C/svg%3E") repeat-x left center/auto 100%}
 .c-art.img::after{display:none}
 .c-type{--tc2:var(--tc);display:flex;align-items:center;justify-content:center;gap:1.8cqi;min-height:12.5cqi;padding:0 2cqi;border-radius:1.8cqi;background:linear-gradient(90deg,var(--tc) 50%,var(--tc2) 50%);color:#fff9ea;font-family:var(--f-sc);font-size:6.8cqi;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-shadow:0 1px 1px rgba(0,0,0,.35)}
@@ -2083,7 +2084,6 @@ function qrMatrix(text) {
   const sgn = v => v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '±0';
   const initial = n => (String(n).trim()[0] || '?').toUpperCase();
   const listJoin = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1];
-  const loaded = new Set(), broken = new Set(); // Karten-IDs, deren Bild da ist bzw. fehlt
 
   // ── Speicher ─────────────────────────────────────────────────────────────
   const store = {
@@ -2179,13 +2179,36 @@ function qrMatrix(text) {
   const ariaCard = c => `${c.name}, ${c.types.join(' und ')}, Grundwert ${c.base}. Bonus: ${c.bonus || 'keiner'}. Strafe: ${c.penalty || 'keine'}.`;
   const embCache = {};
   const emblem = id => embCache[id] || (embCache[id] = `<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="90" fill="url(#g-terra)"/>${(EMBLEMS[id] || EMBLEMS._)()}</svg>`);
-  const noSmall = new Set(); // kleine Fassung fehlt, dann die große nehmen
+  // Bildfehler gehören zur konkreten Anfrage, nicht zur Karten-ID.
+  // Eine offline nicht verfügbare große Abbildung darf das kleine, gecachte Bild nie verbergen.
+  /*CARD-ART-START*/
   function artHTML(id, zone, big) {
-    if (broken.has(id)) return `<div class="c-art">${emblem(id)}</div>`;
-    const pos = IMG_POS[id] || '50% 20%', gross = big || noSmall.has(id);
-    const img = `<img src="${artSrc(id, gross)}" alt="" draggable="false"${zone === 'lex' ? ' loading="lazy"' : ''} data-art="${id}" style="object-position:${pos}${big && loaded.has(id) ? `;background:url(${artSrc(id)}) ${pos}/cover` : ''}">`;
-    return loaded.has(id) ? `<div class="c-art img">${img}</div>` : `<div class="c-art">${emblem(id)}${img}</div>`;
+    const pos = IMG_POS[id] || '50% 20%';
+    const img = `<img src="${artSrc(id, !!big)}" alt="" draggable="false"${zone === 'lex' ? ' loading="lazy"' : ''} data-art="${id}" data-art-size="${big ? 'gross' : 'klein'}" style="object-position:${pos}">`;
+    return `<div class="c-art">${emblem(id)}${img}</div>`;
   }
+  function cardArtLoaded(img) {
+    if (!img || img.tagName !== 'IMG' || !img.dataset.art || !img.parentElement) return;
+    const b = img.parentElement, svg = b.querySelector('svg');
+    b.classList.add('img');
+    if (svg) svg.remove();
+  }
+  function cardArtFailed(img) {
+    if (!img || img.tagName !== 'IMG' || !img.dataset.art || !img.parentElement) return;
+    const b = img.parentElement;
+    b.classList.remove('img');
+    if (!img.dataset.artFallback) {
+      // Beide Richtungen: kleine Datei fehlt → Original; Original offline → kleines Bild.
+      const gross = img.dataset.artSize === 'klein';
+      img.dataset.artSize = gross ? 'gross' : 'klein';
+      img.dataset.artFallback = '1';
+      img.src = artSrc(img.dataset.art, gross);
+      return;
+    }
+    // Beide Dateien für dieses Element fehlen. Beim nächsten Öffnen erneut versuchen.
+    b.innerHTML = emblem(img.dataset.art);
+  }
+  /*CARD-ART-END*/
   function typeLine(c) {
     const [t1, t2] = c.types;
     return `<div class="c-type" style="--tc:var(--c-${TKEY[t1]})${t2 ? `;--tc2:var(--c-${TKEY[t2]})` : ''}"><svg aria-hidden="true"><use href="#ico-${TKEY[t1]}"/></svg><span>${c.wild ? `${t1} · Wild` : c.types.join(' · ')}</span></div>`;
@@ -3311,16 +3334,46 @@ function qrMatrix(text) {
   }
 
   // ── Ebenen (Dialoge) ─────────────────────────────────────────────────────
+  // Merkt beim Neuaufbau eines Dialogs den semantischen Fokus, nicht das alte DOM-Element.
+  // Nur stabile, von der Oberfläche vergebene Attribute auswählen.
+  function layerFocusKey(el) {
+    if (!el || !el.matches('button, input, [tabindex="0"]')) return null;
+    const keys = ['id', 'data-act', 'data-id', 'data-cid', 'data-zone', 'data-owner', 'data-peek', 'data-p', 'data-q', 'data-k', 'data-v', 'data-f', 'data-arg'];
+    const attrs = keys.filter(k => el.hasAttribute(k));
+    return attrs.length ? el.tagName.toLowerCase() + attrs.map(k => `[${k}="${CSS.escape(el.getAttribute(k))}"]`).join('') : null;
+  }
+  function focusLayer(key = null) {
+    const sheet = $('#layer .sheet');
+    if (!sheet) return;
+    const old = key && sheet.querySelector(key);
+    const focusable = el => el && !el.disabled && el.offsetParent;
+    const controls = [...sheet.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex="0"]')].filter(focusable);
+    const next = focusable(old) ? old : controls.find(el => el.hasAttribute('data-act') && el.dataset.act !== 'close') || controls[0];
+    if (next) next.focus({ preventScroll: true });
+    else { sheet.tabIndex = -1; sheet.focus({ preventScroll: true }); }
+  }
+  function labelLayer(sheet, kind, args) {
+    const heading = sheet.querySelector('h2, h3, [role="heading"]');
+    if (heading) {
+      if (!heading.id) heading.id = 'dialog-title';
+      sheet.setAttribute('aria-labelledby', heading.id);
+    } else {
+      const labels = { reveal: 'Aufdeckung der Hände', look: 'Weitblick der Athene', known: 'Bekannte Karten', end: 'Ergebnis der Partie', log: 'Chronik', menu: 'Spielmenü', curtain: 'Gerät weiterreichen' };
+      const cardName = kind === 'detail' && args && Object.hasOwn(CARD, args[0]) ? CARD[args[0]].name : null;
+      sheet.setAttribute('aria-label', cardName || labels[kind] || 'Spielinformationen');
+    }
+  }
   // mode: 'replace' (Stapel leeren), 'push' (aktuelle Ebene merken), 'restore' (zurückkehren)
   function openLayer(html, kind, wide = true, mode = 'replace', args = null) {
     hideZoom();
     const L = $('#layer');
-    if (mode === 'push' && ui.layer && ui.layer !== 'curtain') { const sh = $('#layer .sheet'); ui.stack.push({ kind: ui.layer, args: ui.layerArgs, wide: ui.layerWide, scroll: sh ? sh.scrollTop : 0 }); }
+    if (mode === 'push' && ui.layer && ui.layer !== 'curtain') { const sh = $('#layer .sheet'); ui.stack.push({ kind: ui.layer, args: ui.layerArgs, wide: ui.layerWide, scroll: sh ? sh.scrollTop : 0, focus: sh && sh.contains(document.activeElement) ? layerFocusKey(document.activeElement) : null }); }
     else if (mode === 'replace') ui.stack = [];
     if (!ui.layer) ui.prevFocus = document.activeElement;
     L.innerHTML = `<div class="sheet${wide ? '' : ' narrow'}" role="dialog" aria-modal="true">${kind !== 'curtain' && kind !== 'reveal' ? '<button type="button" class="ibtn x" data-act="close" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' : ''}${html}</div>`;
     L.hidden = false; L.dataset.kind = kind; $('#app').inert = true; ui.layer = kind; ui.layerArgs = args; ui.layerWide = wide; fitNames('#layer');
-    if (mode !== 'restore') { const f = L.querySelector('.sheet [data-act]:not([data-act=close])') || L.querySelector('.sheet button'); f && f.focus({ preventScroll: true }); }
+    labelLayer(L.querySelector('.sheet'), kind, args);
+    if (mode !== 'restore') focusLayer();
   }
   function closeLayer(force) {
     if (!ui.layer || (ui.layer === 'curtain' && !force)) return;
@@ -3329,7 +3382,7 @@ function qrMatrix(text) {
     if (!force && ui.stack.length) {
       const st = ui.stack.pop();
       const html = st.kind === 'lex' ? lexHTML() : st.kind === 'end' ? endHTML(true) : st.kind === 'detail' ? detailHTML(...st.args) : st.kind === 'rules' ? rulesHTML() : st.kind === 'known' ? knownHTML(...st.args) : st.kind === 'look' && ui.g.phase === 'look' ? lookHTML() : st.kind === 'seen' && ui.g.seen ? seenHTML() : null;
-      if (html) { openLayer(html, st.kind, st.wide, 'restore', st.args); $('#layer .sheet').scrollTop = st.scroll; return; }
+      if (html) { openLayer(html, st.kind, st.wide, 'restore', st.args); $('#layer .sheet').scrollTop = st.scroll; focusLayer(st.focus); return; }
     }
     ui.stack = [];
     const L = $('#layer'); L.hidden = true; L.innerHTML = ''; $('#app').inert = false; ui.layer = null;
@@ -3456,7 +3509,8 @@ function qrMatrix(text) {
     const a = e.target.closest('[data-act]');
     if (a) { if (!a.disabled) act(a.dataset.act, a); return; }
     const card = e.target.closest('.card[data-zone], [data-peek]');
-    if (card) onCard(card);
+    // Tastatur- und assistive Aktivierungen haben keinen Mauszeiger: zuerst Karte und Bestätigung zeigen.
+    if (card) { if (e.detail === 0) ui.pointer = 'keyboard'; onCard(card); }
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Tab' && ui.layer) { // im Dialog bleiben
@@ -3466,7 +3520,7 @@ function qrMatrix(text) {
       return;
     }
     if (e.key === 'Escape') { if (ui.layer) closeLayer(); else hideZoom(); return; }
-    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role=button]:not(button)')) { e.preventDefault(); ui.pointer = 'mouse'; e.target.click(); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role=button]:not(button)')) { e.preventDefault(); ui.pointer = 'keyboard'; e.target.click(); }
   });
   document.addEventListener('focusin', e => {
     if (ui.pointer === 'mouse' && e.target.matches && e.target.matches('#scr-game .card[data-cid]') && innerWidth >= 700 && !ui.layer && e.target.matches(':focus-visible')) showZoom(e.target);
@@ -3478,16 +3532,8 @@ function qrMatrix(text) {
     if (el.id === 'mein-name') store.data.name = clip(el.value);
     if (el.id === 'lex-q') { ui.lex.q = el.value; $('#lexgrid').innerHTML = lexGrid(); }
   });
-  document.addEventListener('load', e => {
-    const img = e.target;
-    if (img && img.tagName === 'IMG' && img.dataset.art) { loaded.add(img.dataset.art); const b = img.parentElement, svg = b.querySelector('svg'); b.classList.add('img'); if (svg) svg.remove(); }
-  }, true);
-  document.addEventListener('error', e => {
-    const img = e.target;
-    if (img && img.tagName === 'IMG' && img.dataset.art && img.src.includes('bilder-klein/')) { noSmall.add(img.dataset.art); img.src = artSrc(img.dataset.art, true); return; }
-    if (img && img.tagName === 'IMG' && img.dataset.art && !noSmall.has(img.dataset.art)) { img.src = artSrc(img.dataset.art); return; } // ohne Netz fehlt nur das große
-    if (img && img.tagName === 'IMG' && img.dataset.art) { broken.add(img.dataset.art); const b = img.parentElement; b.classList.remove('img'); b.innerHTML = emblem(img.dataset.art); }
-  }, true);
+  document.addEventListener('load', e => cardArtLoaded(e.target), true);
+  document.addEventListener('error', e => cardArtFailed(e.target), true);
   document.addEventListener('toggle', e => { if (e.target.id === 'fein') ui.fein = e.target.open; if (e.target.id === 'qrfold') ui.qrOpen = e.target.open; }, true);
   function onCard(el) {
     const id = el.dataset.cid || el.dataset.peek, zone = el.dataset.zone || 'known', owner = el.dataset.owner != null ? +el.dataset.owner : null;
