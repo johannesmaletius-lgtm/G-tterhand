@@ -21,7 +21,7 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
     return z.flatMap(([n, a], i) => z.slice(i + 1).filter(([, b]) => Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1 && Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1).map(([m]) => n + '/' + m)).join(', ');
   });
   const passt = async (p, tag) => { assert.equal(await cut(p), 0, tag + ': Ablage oder Stapel verdeckt'); assert.equal(await overlap(p), '', tag + ': überdeckt sich'); };
-  const only = process.argv[3]; // nur ein Teil: partie, experte, drei, lesbar oder stand (so laufen sie nebeneinander)
+  const only = process.argv[3]; // nur ein Teil: partie, experte, drei, lesbar, tastatur oder stand (so laufen sie nebeneinander)
   const shot = async (p, n) => { if (out) await p.screenshot({ path: path.join(out, n + '.png') }); };
   const noScroll = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   // Maus legt sofort ab, Tippen öffnet erst die Karte: am Handy also immer tap(), click() wäre auch dort eine Maus
@@ -31,6 +31,54 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
     await p.click('#deck'); await p.waitForSelector('#hand .card.can');
     await legAb(p, maus); return true;
   };
+  // Tastatur: Vorschau statt versehentlicher Ablage, Fokus bei verschachtelten Dialogen.
+  if (!only || only === 'tastatur') {
+    const p = await open(390, 844, false);
+    const key = async (target, k = 'Enter') => { await target.focus(); await p.keyboard.press(k); };
+    const f = sel => p.locator(sel);
+    const hand = () => f('#hand .card').count();
+    const modal = name => p.getByRole('dialog', { name, exact:true });
+    const focuses = async sel => assert.equal(await p.evaluate(s => document.activeElement.matches(s), sel), true, 'Fokus: ' + sel);
+    await key(f('[data-act="tut"]:visible'));
+    await key(f('#deck.can'));
+    const card = f('#hand .card.can[data-cid="loewenfell"]');
+    await card.waitFor();
+    assert.equal(await hand(), 8);
+    await key(card, 'Space');
+    await modal('Löwenfell').waitFor();
+    assert.equal(await hand(), 8, 'Tastatur darf nicht ohne Bestätigung ablegen');
+    await focuses('#layer [data-act="drop"]');
+    await p.keyboard.press('Escape');
+    await modal('Löwenfell').waitFor({state:'hidden'});
+    await focuses('#hand .card.can[data-cid="loewenfell"]');
+    assert.equal(await hand(), 8, 'Abbrechen ändert die Hand nicht');
+    await p.keyboard.press('Enter');
+    await modal('Löwenfell').waitFor();
+    await p.keyboard.press('Enter');
+    await f('#hand .card[data-cid="loewenfell"]').waitFor({ state:'detached' });
+    await f('.card.can[data-cid="skylla"][data-zone="discard"]').waitFor();
+    assert.equal(await hand(), 7, 'Bestätigter Abwurf funktioniert');
+    await key(f('#status [data-act="home"]'));
+    const lex = f('#scr-title [data-act="lexicon"]');
+    await key(lex);
+    await f('#lex-q').fill('Zeus');
+    const zeus = f('#lexgrid [data-cid="zeus"][data-zone="lex"]');
+    await key(zeus);
+    await modal('Zeus').waitFor();
+    await p.keyboard.press('Escape');
+    await zeus.waitFor();
+    await focuses('#lexgrid [data-cid="zeus"][data-zone="lex"]');
+    assert.equal(await p.evaluate(() => document.querySelector('#app').inert), true);
+    assert.ok(await p.getByRole('dialog').getAttribute('aria-labelledby'));
+    await p.keyboard.press('Tab');
+    assert.equal(await p.evaluate(() => !!document.activeElement.closest('#layer .sheet')), true);
+    await p.keyboard.press('Escape');
+    await f('#layer').waitFor({state:'hidden'});
+    await focuses('#scr-title [data-act="lexicon"]');
+    await p.context().close();
+    console.log('ok Tastatur: Vorschau, Abbruch, Bestätigung, benannte Dialoge, Rückkehr zum Auslöser');
+    if (only === 'tastatur') { assert.deepEqual(errs, []); await b.close(); return; }
+  }
   for (const [w, h, touch] of [[1366, 768, false], [390, 844, true], [320, 640, true]]) {
     if (only && only !== 'partie') break;
     const p = await open(w, h, touch), tag = w + 'px';
