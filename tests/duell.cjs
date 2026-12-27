@@ -1,5 +1,5 @@
 // Zwei bis drei Handys spielen über einen eigenen kleinen Vermittler ganze Partien gegeneinander.
-// NODE_PATH="$(npm root -g)" node tests/duell.cjs [bildordner] [gunst|wahl|drei|abbruch|enthuellung|einzeln]
+// NODE_PATH="$(npm root -g)" node tests/duell.cjs [bildordner] [gunst|wahl|drei|abbruch|enthuellung|einzeln|offline]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert/strict'), vermittler = require('./vermittler.cjs');
 const out = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : null, only = process.argv[3], root = path.resolve(__dirname, '..');
 const TYP = { '.html': 'text/html', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json' };
@@ -46,7 +46,8 @@ const TYP = { '.html': 'text/html', '.webp': 'image/webp', '.png': 'image/png', 
     return false;
   };
   const stand = p => p.evaluate(() => { const t = s => [...document.querySelectorAll(s)].map(e => e.dataset.cid).join(); return { ablage: t('#mid .card[data-zone="discard"]'), hand: t('#hand .card'), runde: document.querySelector('#track').textContent }; });
-  const passt = async (p, tag) => { const r = await p.evaluate(() => { const m = document.querySelector('#mid').getBoundingClientRect(), h = document.querySelector('#hand').getBoundingClientRect(), raus = [...document.querySelectorAll('#mid .slot, #deck')].filter(e => { const b = e.getBoundingClientRect(); return b.top < m.top - 1 || b.bottom > m.bottom + 1 || b.left < 0 || b.right > innerWidth; }).length; return { raus, quer: document.documentElement.scrollWidth > innerWidth, hand: h.bottom > innerHeight + 1, breit: document.querySelector('.slot').offsetWidth }; }); assert.deepEqual({ raus: r.raus, quer: r.quer, hand: r.hand }, { raus: 0, quer: false, hand: false }, tag); return r.breit; };
+  const passt = async (p, tag) => { const r = await p.evaluate(() => { const m = document.querySelector('#mid').getBoundingClientRect(), h = document.querySelector('#hand').getBoundingClientRect(), raus = [...document.querySelectorAll('#mid .slot, #deck')].filter(e => { const b = e.getBoundingClientRect(); return b.top < m.top - 1 || b.bottom > m.bottom + 1 || b.left < 0 || b.right > innerWidth; }).length; return { raus, quer: document.documentElement.scrollWidth > innerWidth, hand: h.bottom > innerHeight + 1, breit: document.querySelector('.slot').offsetWidth }; }); if (r.raus || r.quer || r.hand) await shot(p, 'passt-nicht-' + tag.replace(/\W+/g, '-'));
+    assert.deepEqual({ raus: r.raus, quer: r.quer, hand: r.hand }, { raus: 0, quer: false, hand: false }, tag); return r.breit; };
   const spielen = async (R, tag, gunst) => {
     let ruhe = Date.now(), bild = 0;
     for (let i = 0; i < 1500; i++) {
@@ -97,6 +98,13 @@ const TYP = { '.html': 'text/html', '.webp': 'image/webp', '.png': 'image/png', 
     async enthuellung() { const R = await raum({ art: 'gunst', best: '0', endat: '8' }, ['Hera', 'Zeus'], { bewegt: true }); await los(R); let gesehen = 0, ruf = 0;
       for (let i = 0; i < 900 && !(await R.A.locator('.enth').count()); i++) { for (const p of R.alle) { if (await p.locator('.ruft').count() && gesehen++ < 2) await shot(p, 'ruft' + gesehen); await zug(p).catch(() => {}); } await R.A.waitForTimeout(60); }
       assert.ok(gesehen, 'Gunst wird angekündigt'); await R.A.waitForTimeout(2600); await shot(R.A, 'enthuellung1'); await R.A.waitForTimeout(3600); await shot(R.A, 'enthuellung2'); await shot(R.G[0], 'enthuellung-gast'); await Promise.all(R.alle.map(p => p.waitForSelector('#layer .darum', { timeout: 15000 }))); void ruf; },
+    async offline() { // einmal besucht, dann ganz ohne Netz: Seite, Schriften und Bilder kommen aus dem Lager (die Anmeldung läuft sonst nur über https)
+      const p = await handy('Funkloch'); await p.goto(url); await p.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; }); await p.waitForFunction(() => navigator.serviceWorker.controller);
+      assert.equal(await p.evaluate(async () => (await (await caches.open((await caches.keys())[0])).keys()).filter(r => r.url.includes('bilder-klein/')).length), 63, 'alle kleinen Kartenbilder im Lager');
+      await p.context().setOffline(true); await p.reload(); await act(p, 'setup'); await p.click('#fein summary'); await p.click('[data-act="set"][data-v="sofort"]'); await act(p, 'go'); await p.waitForSelector('#hand .card'); await p.waitForTimeout(500);
+      const r = await p.evaluate(() => { const b = [...document.querySelectorAll('#hand .card img')]; return { bilder: b.length, geladen: b.filter(x => x.complete && x.naturalWidth).length, schrift: [...document.fonts].filter(f => f.status === 'loaded').length }; }); assert.equal(r.bilder, 7); assert.equal(r.geladen, 7); assert.ok(r.schrift > 1, 'Schriften ohne Netz');
+      await shot(p, 'offline'); await spielen({ A: p, alle: [p] }, 'offline'); errs.splice(0, errs.length, ...errs.filter(e => !/ERR_INTERNET_DISCONNECTED|ERR_FAILED/.test(e)));
+    },
   };
   const t0 = Date.now(); await Promise.all((only ? [only] : Object.keys(teile)).map(async k => { await teile[k](); console.log(`ok  ${k} (${((Date.now() - t0) / 1000).toFixed(0)} s)`); }));
   assert.deepEqual(errs, []); await b.close(); srv.close(); v.zu(); console.log('Duelltest grün');

@@ -21,7 +21,7 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
     return z.flatMap(([n, a], i) => z.slice(i + 1).filter(([, b]) => Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1 && Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1).map(([m]) => n + '/' + m)).join(', ');
   });
   const passt = async (p, tag) => { assert.equal(await cut(p), 0, tag + ': Ablage oder Stapel verdeckt'); assert.equal(await overlap(p), '', tag + ': überdeckt sich'); };
-  const only = process.argv[3]; // nur ein Teil: partie, experte, drei oder stand (so laufen sie nebeneinander)
+  const only = process.argv[3]; // nur ein Teil: partie, experte, drei, lesbar oder stand (so laufen sie nebeneinander)
   const shot = async (p, n) => { if (out) await p.screenshot({ path: path.join(out, n + '.png') }); };
   const noScroll = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   // Maus legt sofort ab, Tippen öffnet erst die Karte: am Handy also immer tap(), click() wäre auch dort eine Maus
@@ -51,6 +51,7 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
     await p.click('#fein summary'); await p.click('[data-act="set"][data-k="speed"][data-v="sofort"]'); await p.click('[data-act="fair"][data-v="1"]'); await p.click('[data-act="endat"][data-v="12"]'); await shot(p, tag + '-einrichten'); await act(p, 'go');
     await turn(p, !touch); await p.waitForSelector('#deck.can');
     assert.equal(await p.locator('.mid .b-delta').count(), 0, 'Standard zeigt keine Vorschau von selbst');
+    if (touch) await act(p, 'breakdown'); // am Handy steckt die Vorschau in der Wertung
     await act(p, 'peek'); assert.ok(await p.locator('.mid .b-delta').count() > 0); await shot(p, tag + '-vorschau');
     await act(p, 'menu'); await p.click('#layer [data-k="help"][data-v="lern"]'); await act(p, 'close'); await act(p, 'tip'); await shot(p, tag + '-tipp'); await act(p, 'close');
     // Neu laden zwischen Ziehen und Ablegen
@@ -90,6 +91,21 @@ const out = process.argv[2], url = 'file://' + path.resolve(__dirname, '../index
     for (let i = 0; i < 3 && await turn(p, false); i++) if (!await p.locator('.res').count()) { await p.waitForSelector('#deck.can, .res'); await passt(p, tag); }
     const b = await p.evaluate(() => document.querySelector('.slot').offsetWidth); assert.ok(b >= min, `${tag}: Ablage nur ${b} Pixel breit`);
     await shot(p, tag); await p.context().close(); console.log('ok', tag);
+  }
+  // Lesekarten auf echten iPhone-Höhen (mit Safari-Leisten und vom Home-Bildschirm): bei jeder der 63 Karten steht die ganze Wirkung lesbar da
+  if (!only || only === 'lesbar') {
+    const s0 = await open(390, 664, true); await act(s0, 'setup'); await act(s0, 'seat-del'); await act(s0, 'go'); await s0.waitForFunction(() => { const d = JSON.parse(localStorage.getItem('goetterhand-v1')); return d && d.save && d.save.hands; });
+    const d0 = await data(s0), a = d0.save, ids = [...a.hands.flat(), ...a.discard, ...a.deck].sort(); await s0.context().close(); assert.equal(ids.length, 63);
+    await Promise.all([[390, 664, 11.5], [390, 763, 13], [430, 739, 13], [393, 659, 11.5], [375, 553, 10]].map(async ([w, h, min]) => {
+      const p = await open(w, h, true), tag = `lesbar-${w}x${h}`; let klein = 99;
+      for (let k = 0; k < 9; k++) {
+        const x = [...ids.slice(k * 7), ...ids.slice(0, k * 7)], sv = { ...a, hands: [x.slice(0, 7), x.slice(7, 14)], discard: x.slice(14, 21), deck: x.slice(21), cur: 0, phase: 'draw', drawn: null, taken: null, known: [[], []], log: [] };
+        await p.evaluate(([d, sv]) => localStorage.setItem('goetterhand-v1', JSON.stringify({ ...d, save: sv })), [d0, sv]); await p.reload(); await act(p, 'resume'); await p.waitForSelector('#deck.can'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(60);
+        const m = await p.evaluate(() => [...document.querySelectorAll('#hand .tx, #scr-game .tile .tn b')].map(e => ({ id: e.closest('.card').dataset.cid, text: e.className === 'tx', px: parseFloat(getComputedStyle(e).fontSize), voll: (e.className === 'tx' && e.scrollHeight > e.clientHeight) || e.scrollWidth > e.clientWidth })));
+        assert.equal(m.filter(e => e.text).length, 7); assert.deepEqual(m.filter(e => e.voll), [], tag + ': Text abgeschnitten'); klein = Math.min(klein, ...m.filter(e => e.text).map(e => e.px)); await passt(p, tag); if (!k) await shot(p, tag);
+      }
+      assert.ok(klein >= min, `${tag}: Schrift nur ${klein} px`); await p.context().close(); console.log('ok', tag, `kleinste Schrift ${klein} px`);
+    }));
   }
   const fertig = async () => { assert.deepEqual(errs, []); await b.close(); console.log('Browsertest grün' + (only ? ': ' + only : '')); };
   if (only && only !== 'stand') return fertig();

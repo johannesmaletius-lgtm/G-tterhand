@@ -340,7 +340,7 @@ button.chip:hover{filter:brightness(1.15)}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .curtain{text-align:center;display:grid;gap:14px;justify-items:center;padding:12px 0}
 .curtain .coin{width:64px;height:64px;font-size:1.8rem}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;padding:8px 16px;border-radius:999px;background:rgba(9,13,30,.95);border:1px solid rgba(214,170,79,.5);color:var(--star);font-size:.95rem;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;width:max-content;max-width:calc(100vw - 24px);text-align:center;padding:8px 18px;border-radius:22px;background:rgba(9,13,30,.95);border:1px solid rgba(214,170,79,.5);color:var(--star);font-size:.95rem;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 /* ── Mehrere Handys ─────────────────────────────────── */
 body{touch-action:manipulation}
@@ -360,12 +360,17 @@ details>summary{cursor:pointer;color:var(--gold-hi);font-family:var(--f-sc);lett
 .who li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-md);background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.06)}
 .who .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.who .off{opacity:.5}
 .live{font-size:.86rem;color:var(--good);white-space:nowrap}.live.weg{color:var(--mist-2)}
-.stick{position:sticky;bottom:-41px;margin:24px calc(-1*clamp(16px,4vw,34px)) -24px;padding:14px clamp(16px,4vw,34px) calc(18px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(14,20,44,0),#0e142c 26%);border-radius:0 0 var(--r-lg) var(--r-lg);z-index:3}
+.stick{position:sticky;bottom:-41px;margin:24px calc(-1*clamp(16px,4vw,34px)) -24px;padding:14px clamp(16px,4vw,34px) calc(18px + env(safe-area-inset-bottom,0px));background:#0e142c;border-top:1px solid rgba(214,170,79,.28);border-radius:0 0 var(--r-lg) var(--r-lg);z-index:3;flex-wrap:nowrap}
+.stick .ghost{flex:none;white-space:nowrap}.sheet .stick{bottom:-27px;margin-bottom:-26px}
+@media (max-width:640px){.stick{padding-top:10px;gap:10px}.stick .btn{padding-left:.9em;padding-right:.9em}.stick .ghost{font-size:.92rem}.stick .btn:last-child{flex:1}.sheet .stick{bottom:calc(-25px - env(safe-area-inset-bottom,0px));margin-bottom:calc(-24px - env(safe-area-inset-bottom,0px))}}
 .stakein{display:flex;gap:8px;width:100%}.stakein .ibtn{width:44px;height:44px}
 .pulse{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 5px rgba(244,216,143,.28),0 6px 16px rgba(0,0,0,.35)}}
 .rufbtn{align-self:center;flex:none;width:52px;height:52px;border-radius:50%;border:1px solid rgba(214,170,79,.5);background:rgba(9,14,32,.62);font-size:1.5rem;padding:0;line-height:1}
-.opps[data-n="1"].net{grid-template-columns:minmax(0,270px) auto}
+.opps[data-n="1"].net{grid-template-columns:minmax(0,290px) auto}
+/* Nur ein Gegenüber: Platz genug für Gunst, Karten und „Bekannt“ nebeneinander */
+@media (max-width:640px){.table:not(.tut) .opps[data-n="1"] .opp{grid-template-columns:auto minmax(0,1fr) auto}.table:not(.tut) .opps[data-n="1"] .hat .lv{display:flex}.opps[data-n="1"] .hat .coin{grid-row:1}.opps[data-n="1"] .hat .kbtn{grid-area:1/3}.opps[data-n="1"] .hat .act{grid-row:2}}
+@media (min-width:541px) and (max-width:1099px) and (max-height:480px){.table:not(.tut) .opps[data-n="1"].many .lv{display:flex;justify-content:center}}
 .rufe{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
 .rufe button{font-size:2.1rem;line-height:1;padding:14px 0;border-radius:var(--r-md);border:1px solid rgba(214,170,79,.3);background:rgba(0,0,0,.25)}
 .ruf{position:fixed;font-size:64px;line-height:1;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
@@ -398,6 +403,9 @@ details>summary{cursor:pointer;color:var(--gold-hi);font-family:var(--f-sc);lett
 .enth .kopf .tot{font-family:var(--f-display);font-size:2rem;line-height:1;color:var(--gold-hi);font-variant-numeric:tabular-nums}
 .enth .kk{display:flex;gap:6px;padding-bottom:6px;container-type:inline-size}
 .enth .kk>.card{flex:1 1 0;min-width:0;--cw:auto;max-width:104px}
+.layer[data-kind="reveal"]{place-items:center;padding:10px}.layer[data-kind="reveal"] .sheet{background:none;border:0;box-shadow:none;padding:0;max-height:100%}.layer[data-kind="reveal"] .actions{margin-top:14px}.enth .kk>.card{max-width:124px}.enth .reihe{background:rgba(12,17,40,.88)}
+/* Handy hochkant zu zweit: zwei Zeilen je Hand, damit man die Karten erkennt */
+@media (max-width:640px) and (min-height:640px){.enth.zwei .kk{flex-wrap:wrap;justify-content:center;gap:9px 6px;width:min(100%,calc((100vh - 235px)*.7));margin:0 auto}.enth.zwei .kk>.card{flex:0 0 calc((100% - 18px)/4)}}
 .serie{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:center;text-align:center;font-family:var(--f-display);font-size:1.2rem}
 .serie .st{font-size:1.7rem;color:var(--gold-hi)}.serie small{flex-basis:100%;font-family:var(--f-text);color:var(--mist)}
 .einsatz{border-color:rgba(214,170,79,.5);text-align:center;font-size:1.12rem}.einsatz b{color:var(--gold-hi);font-weight:500}
@@ -405,7 +413,71 @@ details>summary{cursor:pointer;color:var(--gold-hi);font-family:var(--f-sc);lett
 .titel{font-family:var(--f-sc);letter-spacing:.05em;color:var(--gold);font-size:.92rem}
 @media (max-width:640px),(max-height:480px) and (max-width:1099px){.fav{width:38px;height:38px}}
 @media (min-width:540px) and (max-width:1099px) and (max-height:480px){.opps.net{grid-template-columns:minmax(0,1fr) auto!important}.rufbtn{width:36px;height:36px;font-size:1.1rem}.enth .reihe{padding:6px 10px}.enth .kk>.card{max-width:58px}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* ── Lesekarten: Handy hochkant ─────────────────────────
+   Name, Typ, Grundwert und Wirkung stehen lesbar auf jeder Karte, der Tisch zeigt nur, was für den Zug zählt.
+   sizeTable() verteilt die Höhe (--th Handkarte, --td Ablage) und wählt je Karte die größte Schrift, die passt. */
+.card.tile{container-type:normal;font-family:var(--f-text);width:100%;height:auto;aspect-ratio:auto;border-radius:9px;transform:none}
+.card.tile:hover{transform:none}
+.tile .face{position:relative;height:100%;padding:0;gap:0;border-radius:9px;background:#f7efdc;box-shadow:0 2px 7px rgba(0,0,0,.45)}
+.tile .tk{position:relative;flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 6px 0 4px;overflow:hidden;background:#141a34;border-bottom:3px solid var(--tc)}
+/* Handkarten: Name links, Typ rechts, alles in einer Zeile, damit die Wirkung den Platz bekommt */
+.tile.voll .tk{height:28px;border-bottom-width:2px}.tile.voll .tb{width:23px;height:23px;font-size:14.5px}.tile.voll .tn{display:flex;align-items:center;justify-content:space-between;gap:6px}.tile.voll .tn small{flex:none}.tile.voll .tn b{min-width:0;line-height:1.3}.tile .tn.eng .ty{display:none}.tile .tn.eng small{font-size:10.5px}
+.tile .c-art{position:absolute;inset:0 0 0 35%;border-radius:0;box-shadow:none;background:none}
+.tile .c-art::after{display:block;inset:0;width:auto;height:auto;border:0;background:linear-gradient(90deg,#141a34 0,rgba(20,26,52,.55) 45%,rgba(20,26,52,.1))}
+.tile .tb{position:relative;flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font:700 16px/1 var(--f-text);font-variant-numeric:lining-nums tabular-nums;color:var(--gold-ink);background:radial-gradient(circle at 35% 28%,#fff6d2,#e4ba5c 55%,#b0822e)}
+.tile .tb.doubled{background:radial-gradient(circle at 35% 28%,#fff,#bfe39a 48%,#6d9a3c)}
+.tile .tn{position:relative;flex:1;min-width:0;display:grid;justify-items:start;gap:1px;text-shadow:0 1px 3px #000,0 0 6px #000}
+.tile .tn b{max-width:100%;font:700 15.5px/1.1 var(--f-text);color:#fff8e6;white-space:nowrap;overflow:hidden}
+.tile .tn small{max-width:100%;font:500 11.5px/1.15 var(--f-text);color:#f0e4c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .ty{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:50%;background:linear-gradient(90deg,var(--tc) 50%,var(--tc2,var(--tc)) 50%);box-shadow:0 0 0 1px rgba(255,248,230,.75)}
+.tile .tx{flex:1;min-height:0;overflow:hidden;padding:4px 7px 3px;font-size:14px;line-height:1.19;color:#241a12;hyphens:manual}
+.tile .tx p{margin:0}.tile .tx b{font-weight:700;font-variant-numeric:lining-nums}.tile .c-b b{color:#2f5d10}.tile .c-p b{color:#a3230f}.tile .c-p{color:#7a2415}.tile .tx p+p{margin-top:1px}.tile .tx span{white-space:nowrap}
+.tile .tbad{position:relative;flex:none;display:flex;gap:3px}.tile.voll .tbad{position:absolute;right:5px;bottom:4px;z-index:3}.tile .tbad:empty{display:none}
+.tile.voll .tbad{flex-direction:column;align-items:flex-end}.tile.voll:has(.b-pts,.b-delta) .tx{padding-right:40px}.tile.voll:has(.b-pts,.b-delta) .tx span{white-space:normal}.tile.voll .b-new,.tile.voll .b-lock{position:absolute;inset:auto 0 auto auto!important;bottom:calc(var(--th) - 11px)!important;transform:none!important;font-size:11px;line-height:1.35;background:var(--gold);color:var(--gold-ink)}.tile .badge{position:static;transform:none;font-size:13px;padding:0 7px}
+.card.tile.locked .face{filter:none;opacity:.94}.card.tile.can .face{box-shadow:0 2px 7px rgba(0,0,0,.45),0 0 0 1.5px var(--gold)}
+.lese .hand .card.tile{height:var(--th)}
+.lese .hand{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-height:0;align-content:start}
+.lese .hand .frei{display:none}
+.lese .hand .card.back{width:100%;height:var(--th);aspect-ratio:auto;border-radius:9px;container-type:normal}.lese .hand .card.back .face{border-radius:9px;padding:6px;box-shadow:0 0 0 2px #b0853a inset}
+.lese .handzone{padding:3px 10px 8px}
+.lese .mid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:5px;padding:5px 10px 4px}
+.lese .mid .deckbox,.lese .mid .discard{display:contents}
+.lese .mid .cnt{display:none}
+.lese .slot{width:auto;height:var(--td);aspect-ratio:auto;border-radius:9px;font-size:15px}.lese .slot>.card{position:absolute;inset:-1.5px;width:auto;height:auto}
+.lese .slot.end::after{bottom:auto;font-size:13px}
+.lese .slot .tile .face,.res-cards .tile.kurz .face{background:#141a34}
+.lese .slot .tile .tk,.tile.kurz .tk{height:100%}.res-cards .tile.kurz .tk{height:40px}
+.lese .slot .tile .tb{width:25px;height:25px;font-size:14.5px}.lese .slot .tile .tk{gap:5px}.lese .slot .tile .tn b{font-size:14px}.lese .slot .tile .tn small{font-size:10.5px}
+.lese .mid.wahl2{grid-template-columns:repeat(2,minmax(0,1fr))}.lese .wahl2 .slot{height:var(--th)}
+.lese .wahl2 .slot .tile .face{background:#f7efdc}.lese .wahl2 .slot .tile .tk{height:28px;min-height:0}.lese .wahl2 .slot .tile .tb{width:23px;height:23px;font-size:14.5px}.lese .wahl2 .slot .tile .tn b{font-size:15.5px}.lese .wahl2 .slot .tile .tn small{font-size:11.5px}
+.zieh{display:flex;align-items:center;justify-content:center;gap:7px;height:var(--td);border-radius:9px;border:1.5px solid rgba(214,170,79,.6);background:linear-gradient(160deg,#2d4595,#141d45);color:var(--star);text-align:left}
+.zieh svg{height:78%;flex:none;border-radius:3px}.zieh b{display:block;font:700 14px/1.1 var(--f-text);color:var(--gold-hi)}.zieh small{display:block;font-size:11.5px;line-height:1.15;color:var(--mist)}
+.zieh.can{border-color:var(--gold-hi);box-shadow:0 0 14px rgba(244,216,143,.4);cursor:pointer}
+.res-cards.lk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-bottom:4px}
+@media (max-width:699px) and (min-height:481px),(max-width:539px){.detail{gap:14px}.layer[data-kind="detail"] .x{margin-bottom:-60px}.detail>div>.card{--cw:180px}.gross p{margin:0 0 8px;font-size:1.12rem;line-height:1.35}.gross i{color:var(--mist);font-style:normal}.gross b{font-weight:500}
+.detail .info>.rowbtns:last-child{position:sticky;bottom:calc(-25px - env(safe-area-inset-bottom,0px));margin:0 -16px calc(-24px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#0e1430;border-top:1px solid rgba(214,170,79,.28)}.detail .info>.rowbtns:last-child .btn{flex:1}}
+@media (max-width:640px){
+.lese .nur-breit{display:none}
+.lese .topbar{padding:3px 10px}.lese .tools .ibtn{width:36px;height:36px}.lese .track .lbl{font-size:1rem;color:var(--star)}
+.lese .status{flex-wrap:wrap;justify-content:space-between;gap:4px 8px;padding:3px 12px;min-height:44px}
+.lese .status .msg{flex:1 1 0;min-width:112px;text-align:left;line-height:1.2;font-size:1.05rem}
+.lese .status .scorepill{padding:3px 12px;min-height:38px;align-items:center}.lese .status .btn.small{padding:.3em .85em}
+.lese .opp .backs,.lese .opp .stufe{display:none}
+.lese .opps:not(.many) .lv{min-height:0}
+.lese .opps[data-n="1"]{padding:5px 10px 0;grid-template-columns:minmax(0,1fr)}.lese .opps[data-n="1"].net{grid-template-columns:minmax(0,1fr) auto}
+.lese .opps[data-n="1"] .opp{max-width:none;padding:4px 8px;gap:0 9px}.lese .opps[data-n="1"] .opp .coin{grid-row:1/3}
+.lese .opps[data-n="1"] .opp>div:nth-child(2){display:flex;align-items:center;gap:8px}
+.lese .opps[data-n="1"] .opp .act{grid-area:2/2;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.86rem}
+.lese .opps[data-n="1"] .opp .kbtn{grid-area:1/3/3/4;align-self:center}
+.lese .rufbtn{width:42px;height:42px;font-size:1.3rem}
+.lese.tut .mid{padding-top:8px}
+}
+@media (max-width:640px) and (max-height:600px){.lese .status .msg{font-size:.96rem}.lese .fav{width:34px;height:34px}.lese .status .scorepill{padding:2px 9px;gap:5px}
+.lese .topbar{padding:2px 10px}.lese .tools .ibtn{width:33px;height:33px}.lese .status{min-height:40px;padding:2px 10px}.lese .handzone{padding-bottom:5px}
+.lese .opps[data-n="1"] .opp{grid-template-columns:auto auto minmax(0,1fr) auto;min-height:38px}.lese .opps[data-n="1"] .opp .coin{grid-row:1;width:26px;height:26px}.lese:not(.tut) .opps[data-n="1"] .opp .act{display:block;grid-area:1/3}.lese .opps[data-n="1"] .opp .kbtn{grid-area:1/4;min-height:28px}.lese .rufbtn{width:38px;height:38px}
+.lese .tile.voll .tk{height:24px!important}.lese .tile.voll .tb{width:20px!important;height:20px!important;font-size:13px!important}.lese .tile .tx{line-height:1.13;padding:2px 6px 1px}}
+@media (max-width:350px){.lese .status .scorepill small{display:none}.lese .status .msg{min-width:90px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -462,10 +534,10 @@ details>summary{cursor:pointer;color:var(--gold-hi);font-family:var(--f-sc);lett
         <span class="brand">Götterhand</span>
         <div class="track" id="track"></div>
         <div class="tools">
-          <button class="ibtn show-narrow" type="button" data-act="log" aria-label="Chronik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg></button>
+          <button class="ibtn show-narrow nur-breit" type="button" data-act="log" aria-label="Chronik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg></button>
           <button class="ibtn" type="button" data-act="rules" aria-label="Regeln"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 5.5v14C9.5 18 6.5 18 4 19.5zM20 5.5C17.5 4 14.5 4 12 5.5v14c2.5-1.5 5.5-1.5 8 0z"/></svg></button>
-          <button class="ibtn" type="button" data-act="lexicon" aria-label="Kartenlexikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="9" height="14" rx="1.5"/><path d="M14.5 6.2l5.3 1.6-3.6 11.8-3.2-1"/></svg></button>
-          <button class="ibtn" type="button" data-act="sound" id="btn-sound" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h4l5-4v13l-5-4H4z"/><path class="wave" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+          <button class="ibtn nur-breit" type="button" data-act="lexicon" aria-label="Kartenlexikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="9" height="14" rx="1.5"/><path d="M14.5 6.2l5.3 1.6-3.6 11.8-3.2-1"/></svg></button>
+          <button class="ibtn nur-breit" type="button" data-act="sound" id="btn-sound" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h4l5-4v13l-5-4H4z"/><path class="wave" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
           <button class="ibtn" type="button" data-act="menu" aria-label="Menü"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
         </div>
       </header>
@@ -1384,6 +1456,72 @@ function aiDiscard(g, p, level, rnd = Math.random) {
   }
   return best.d;
 }
+/* Kartentexte in Kurzform für die Lesekarten am Handy: [Bonus, Strafe]. Der volle Text steht in CARDS, tests/regeln.mjs vergleicht beide. */
+const KURZ = {
+  zeus: ['+8 je Naturgewalt, löscht deren Strafen', '−20 ohne Held, annulliert Kronos'],
+  hera: ['+6 je anderer Olympier, +14 mit Zeus', '−8 je Titan'],
+  poseidon: ['+16 mit Meer, +6 je Naturgewalt', '−18 ohne Meer'],
+  athene: ['+10 je Held, löscht Strafe von Perseus und Odysseus', '−16 mit Ares'],
+  ares: ['+9 je Monster, +20 mit Held und Monster', '−10 je anderer Olympier'],
+  aphrodite: ['+22 mit Held und Monster, +16 mit Ares', '−8 je Titan'],
+  apollon: ['+14 mit Orakel, +16 mit Artemis, +8 je Naturgewalt', '−10 ohne Naturgewalt'],
+  artemis: ['+8 je Monster, +10 je Naturgewalt', '−12 mit Troja oder Labyrinth'],
+  hephaistos: ['+10 je Artefakt, löscht deren Strafen', '−12 ohne Artefakt'],
+  kronos: ['+12 je anderer Titan, annulliert 1 Olympier', '−40 je Olympier'],
+  atlas: ['+8 je Ort', '−25 ohne Ort'],
+  prometheus: ['+8 je Held, +20 mit Feuer', '−20 mit Zeus'],
+  gaia: ['+6 je Ort und Naturgewalt, +8 je Monster', '−15 mit Feuer'],
+  themis: ['+8 je anderer Titan, löscht deren Olympier-Strafe', '−10 ohne anderen Titan'],
+  hades: ['+8 je andere Unterwelt, löscht deren Olympier-Strafe', '−10 je Olympier'],
+  persephone: ['+16 mit Hades, +8 je Naturgewalt', '−10 je Titan'],
+  charon: ['+7 je andere Unterwelt', '−8 ohne Held'],
+  kerberos: ['+6 je andere Unterwelt, +12 mit Hades', '−12 ohne andere Unterwelt'],
+  thanatos: ['+6 je andere Unterwelt, annulliert Boni eines Helden', '−20 mit Herakles'],
+  styx: ['+7 je andere Unterwelt, +8 je Held', '−10 je Olympier'],
+  herakles: ['+8 je Monster', '−20 mit Hera'],
+  perseus: ['+30 mit Medusa, +10 mit Artefakt', '−15 ohne Artefakt'],
+  odysseus: ['+8 je Ort, +14 mit Meer', '−12 mit Poseidon'],
+  achilles: ['+12 mit Troja, +12 mit Styx', '−35 mit Pfeil des Paris'],
+  theseus: ['+25 mit Labyrinth und Minotaurus', '−15 mit Labyrinth ohne Faden'],
+  jason: ['+8 je anderer Held', '−25 ohne Goldenes Vlies, −18 mit Medea'],
+  orpheus: ['+22 mit Leier und Unterwelt, +6 je Unterwelt', '−10 je Monster'],
+  bellerophon: ['+18 mit Pegasus, +12 mit Chimära', '−30 mit Olymp'],
+  ikarus: ['+25 mit Flügel', '−20 mit Sonnenwagen oder Feuer'],
+  medea: ['+18 mit Jason, +8 je Artefakt, +6 je andere Zauberin/Unterwelt', '−6 je Held außer Jason'],
+  circe: ['+8 je Held, +8 je Monster', '−18 mit Odysseus'],
+  hekate: ['+10 je andere Zauberin/Unterwelt, löscht Strafen anderer Zauberinnen', '−12 ohne Unterwelt'],
+  medusa: ['+6 je anderes Monster', '−20 mit Perseus, annulliert Boni aller anderen Helden'],
+  minotaurus: ['+20 mit Labyrinth', '−18 mit Theseus'],
+  hydra: ['+6 je anderes Monster', '−20 mit Herakles'],
+  chimaera: ['+12 mit Feuer, +6 je anderes Monster', '−18 mit Bellerophon'],
+  skylla: ['+10 mit Meer, +6 je anderes Monster', '−15 mit Odysseus'],
+  sphinx: ['+20 mit Orakel, +8 je Ort', '−12 ohne Ort'],
+  zyklop: ['+8 je Naturgewalt, +8 mit Feuer', '−15 mit Odysseus'],
+  pegasus: ['+14 mit Flügel, +6 je Held', '−15 mit Medusa'],
+  blitzbuendel: ['+26 mit Zeus', '−5 ohne Zeus'],
+  vlies: ['+20 mit Jason', '−10 je Titan'],
+  faden: ['+18 mit Theseus, +10 mit Labyrinth, +4 je Held', ''],
+  pfeil: ['+25 mit Achilles, +8 je Held', ''],
+  leier: ['+6 je Monster, +12 mit Unterwelt', ''],
+  fluegel: ['+18 ohne Sonnenwagen, Feuer und Blitz', '−15 mit Sonnenwagen'],
+  loewenfell: ['+20 mit Herakles, +8 je Monster', '−8 ohne Held'],
+  ambrosia: ['verdoppelt Grundwert von 1 Olympier oder Held', '−15 ohne Olympier und Held'],
+  pferd: ['+30 mit Troja, +6 je Held', 'annulliert Bonus von Troja'],
+  olymp: ['+8 je Olympier', '−8 je Titan'],
+  labyrinth: ['+7 je Monster und Held', '−10 ohne Monster und Held'],
+  troja: ['+8 je Held', '−20 mit Trojanischem Pferd'],
+  meer: ['+5 je Monster und Naturgewalt', '−10 mit Feuer'],
+  blitz: ['+22 mit Zeus', '−15 ohne Zeus'],
+  sturm: ['+12 mit Meer, +6 je Ort', '−8 je Held'],
+  feuer: ['+8 je andere Naturgewalt', '−8 je Ort'],
+  sonnenwagen: ['+15 mit Apollon, +6 je andere Naturgewalt', '−10 ohne Olympier'],
+  nyx: ['+6 je Unterwelt, +10 mit Hades', '−12 mit Sonnenwagen'],
+  orakel: ['+10 je Held', '−12 ohne Held'],
+  hybris: ['+7 je Karte bis Grundwert 10', '−6 je andere Karte ab Grundwert 24'],
+  moiren: ['zählt für andere Karten als Typ deiner Wahl', '−10 je anderes Schicksal'],
+  proteus: ['kopiert den Bonus einer anderen Handkarte', '−10 ohne Meer'],
+  pandora: ['+10 je Monster, löscht deren Strafen', '−15 ohne Monster']
+};
 /*RULES-END*/
 
 /*ART-START*/
@@ -1932,7 +2070,7 @@ function qrMatrix(text) {
   const SPEEDS = [['langsam', 'gemächlich'], ['normal', 'normal'], ['schnell', 'schnell'], ['sofort', 'sofort']];
   // Mittlere Züge je Platz für 2 bis 6 Plätze, gemessen mit tests/regeln.mjs --sim
   const TURNS = { 8: [6, 5, 4, 4, 3], 10: [7, 6, 5, 5, 4], 12: [8, 7, 6, 6, 5] };
-  const HELP = { lern: ['Einführung', 'Punkte an jeder Karte und auf Wunsch ein erklärter Tipp'], normal: ['Standard', 'dein Handwert; die Vorschau öffnest du selbst'], experte: ['Experte', 'keine Zahlen zur Hand, die Wertung kommt erst am Ende'] };
+  const HELP = { lern: ['Mit Tipps', 'Punkte an jeder Karte und auf Wunsch ein erklärter Tipp'], normal: ['Nur Summe', 'dein Handwert; die Rechnung und die Vorschau öffnest du selbst'], experte: ['Ohne Punkte', 'du rechnest selbst, die Wertung kommt erst am Ende'] };
   const HELPS = Object.entries(HELP).map(([k, v]) => [k, v[0]]);
   const FAN = ['poseidon', 'hera', 'zeus', 'athene', 'hades'];
   const MENTIONS = Object.fromEntries(CARDS.map(c => [c.id, CARDS.filter(o => o.id !== c.id && (o.refs.bC.includes(c.id) || o.refs.pC.includes(c.id))).map(o => o.id)]));
@@ -2053,10 +2191,17 @@ function qrMatrix(text) {
     return `<div class="c-type" style="--tc:var(--c-${TKEY[t1]})${t2 ? `;--tc2:var(--c-${TKEY[t2]})` : ''}"><svg aria-hidden="true"><use href="#ico-${TKEY[t1]}"/></svg><span>${c.wild ? `${t1} · Wild` : c.types.join(' · ')}</span></div>`;
   }
   // o: zone, owner, interactive, cls, badges, base (veränderter Grundwert), attrs
+  const kurz = t => esc(t).replace(/[+−]\d+/g, '<b>$&</b>').split(/, (?=<b>|löscht|annulliert)/).map(x => x.length < 27 ? `<span>${x}</span>` : x).join(', ');
+  // Lesekarte fürs Handy; art 'voll' mit Wirkung, 'kurz' nur Kopfzeile
+  function tileHTML(id, o, data, role) {
+    const c = CARD[id], [t1, t2] = c.types, [b, p] = KURZ[id], bad = `<span class="tbad">${o.badges || ''}</span>`, doppelt = o.base != null && o.base !== c.base;
+    return `<div class="card tile ${o.tile} t-${TKEY[t1]}${o.cls ? ' ' + o.cls : ''}" style="--tc:var(--c-${TKEY[t1]})${t2 ? `;--tc2:var(--c-${TKEY[t2]})` : ''}"${data}${role} aria-label="${esc(ariaCard(c))}"><div class="face"><div class="tk">${artHTML(id, o.zone)}<span class="tb${doppelt ? ' doubled' : ''}">${doppelt ? o.base : c.base}</span><span class="tn"><b>${esc(id === 'orakel' ? 'Orakel' : id === 'pferd' ? 'Trojan. Pferd' : c.name)}</b><small><i class="ty"></i>${c.wild ? `${t1}, wild` : c.types.join(', ')}</small></span>${o.tile === 'voll' ? '' : bad}</div>${o.tile === 'voll' ? `<div class="tx">${b ? `<p class="c-b">${kurz(b)}</p>` : ''}${p ? `<p class="c-p">${kurz(p)}</p>` : ''}</div>${bad}` : ''}</div></div>`;
+  }
   function cardHTML(id, o = {}) {
     const c = CARD[id];
     const data = (o.zone ? ` data-cid="${id}" data-zone="${o.zone}"` : '') + (o.owner != null ? ` data-owner="${o.owner}"` : '') + (o.attrs || '');
     const role = o.interactive ? ' role="button" tabindex="0"' : '';
+    if (o.tile && lese()) return tileHTML(id, o, data, role);
     const base = o.base != null && o.base !== c.base ? `<span class="c-base doubled" title="verdoppelt">${o.base}</span>` : `<span class="c-base">${c.base}</span>`;
     return `<div class="card t-${TKEY[c.types[0]]}${o.cls ? ' ' + o.cls : ''}"${data}${role} aria-label="${esc(ariaCard(c))}"><div class="face"><div class="c-top">${base}<span class="c-name">${esc(c.name)}</span></div>${artHTML(id, o.zone, o.big)}${typeLine(c)}<div class="c-text">${c.bonus ? `<p class="c-b"><b>Bonus</b>${fmt(c.bonus)}</p>` : ''}${c.penalty ? `<p class="c-p"><b>Strafe</b>${fmt(c.penalty)}</p>` : ''}</div></div>${o.badges || ''}</div>`;
   }
@@ -2156,7 +2301,7 @@ function qrMatrix(text) {
     if (zone === 'hand' && canAct('discard') && id !== ui.g.taken) actions = `<button type="button" class="btn" data-act="drop" data-id="${id}">${ui.g.owe != null ? `${esc(ui.g.cfg.players[ui.g.owe].name)} diese Karte geben` : 'Diese Karte ablegen'}</button>`;
     if (zone === 'lex' && ui.lex.calc) actions = `<button type="button" class="btn small" data-act="calc-toggle" data-id="${id}">${ui.lex.hand.includes(id) ? 'Aus dem Handrechner nehmen' : 'In den Handrechner legen'}</button>`;
     return `<div class="detail"><div>${cardHTML(id, { big: true })}</div><div class="info">
-      <div><p class="eyebrow">${esc(c.types.join(' · '))}${c.wild ? ' · Wild' : ''}</p><h2>${esc(c.name)}</h2><p class="kicker">Grundwert ${c.base}</p></div>
+      ${lese() ? `<div class="gross">${c.bonus ? `<p><b class="pos">Bonus</b> ${fmt(c.bonus)}</p>` : ''}${c.penalty ? `<p><b class="neg">Strafe</b> ${fmt(c.penalty)}</p>` : ''}</div>` : `<div><p class="eyebrow">${esc(c.types.join(' · '))}${c.wild ? ' · Wild' : ''}</p><h2>${esc(c.name)}</h2><p class="kicker">Grundwert ${c.base}</p></div>`}
       ${analysis(id, zone, owner)}${connectionsHTML(c)}${actions ? `<div class="rowbtns">${actions}</div>` : ''}</div></div>`;
   }
 
@@ -2400,7 +2545,7 @@ function qrMatrix(text) {
     let use = '';
     if (why) use = `<p class="hint">${esc(why)}</p>`;
     else if (F.target) use = `<div class="rowbtns" style="margin-top:16px">${g.cfg.players.map((p, k) => k === v ? '' : b(k, `Bei ${esc(p.name)} einsetzen`)).join('')}</div>`;
-    else if (F.card) use = `<p class="muted" style="margin:16px 0 8px">Welche Karte soll verschwinden?</p><div class="res-cards">${g.discard.map(c => cardHTML(c, { interactive: true, cls: 'can', attrs: ` data-act="fav-use" data-f="${f}" data-arg="${c}"` })).join('')}</div>`;
+    else if (F.card) use = `<p class="muted" style="margin:16px 0 8px">Welche Karte soll verschwinden?</p><div class="res-cards${lese() ? ' lk' : ''}">${g.discard.map(c => cardHTML(c, { tile: 'voll', interactive: true, cls: 'can', attrs: ` data-act="fav-use" data-f="${f}" data-arg="${c}"` })).join('')}</div>`;
     else use = `<div class="actions"><button type="button" class="btn ghost" data-act="close">Aufheben</button>${b('', 'Jetzt einsetzen')}</div>`;
     return `<div class="gunst"><img class="gunstbild" src="${artSrc(f)}" alt=""><div><p class="eyebrow">Gunst ${GEN[f]}</p><h2>${F.name}</h2></div></div><p>${F.text}</p>${use}`;
   }
@@ -2427,7 +2572,7 @@ function qrMatrix(text) {
   }
   function seenHTML() {
     const g = ui.g, S = g.seen;
-    return `<p class="eyebrow">Gunst des Apollon</p><h2>Die Hand von ${esc(g.cfg.players[S.q].name)}</h2><p class="muted">Du kannst sie bis zum Ende deines Zuges ansehen.</p><div class="res-cards">${sortHand(S.ids).map(id => cardHTML(id, { zone: 'seen', interactive: true })).join('')}</div><div class="actions"><span></span><button type="button" class="btn" data-act="close">Weiter mit dem Zug</button></div>`;
+    return `<p class="eyebrow">Gunst des Apollon</p><h2>Die Hand von ${esc(g.cfg.players[S.q].name)}</h2><p class="muted">Du kannst sie bis zum Ende deines Zuges ansehen.</p><div class="res-cards${lese() ? ' lk' : ''}">${sortHand(S.ids).map(id => cardHTML(id, { tile: 'voll', zone: 'seen', interactive: true })).join('')}</div><div class="actions"><span></span><button type="button" class="btn" data-act="close">Weiter mit dem Zug</button></div>`;
   }
   function humanLook(id) {
     const g = ui.g; if (!g || g.phase !== 'look' || ui.viewer !== g.cur || ui.busy) return;
@@ -2675,7 +2820,7 @@ function qrMatrix(text) {
         ${(s.ai || []).map((a, k) => `<li><span class="coin">${esc(initial(a))}</span><span class="nm">${esc(a)} <span class="muted">KI</span></span><button type="button" class="ibtn" data-act="ai-del" data-i="${k}" aria-label="${esc(a)} entfernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button></li>`).join('')}
         </ul>${n < 6 ? '<p><button type="button" class="btn small ghost" data-act="ai-add">+ Computergegner</button></p>' : ''}
         <h3>Spiel</h3>${optsHTML(s, n, 2)}
-        <div class="actions stick"><button type="button" class="btn ghost" data-act="home">Raum schließen</button><button type="button" class="btn${on.length ? ' pulse' : ''}" data-act="net-go"${on.length && !viele ? '' : ' disabled'}>${viele ? 'Höchstens 6 Plätze' : on.length ? 'Los geht’s' : 'Warte auf das andere Handy'}</button></div>`;
+        <div class="actions${on.length ? ' stick' : ''}"><button type="button" class="btn ghost" data-act="home" aria-label="Raum schließen">Schließen</button><button type="button" class="btn${on.length ? ' pulse' : ''}" data-act="net-go"${on.length && !viele ? '' : ' disabled'}>${viele ? 'Höchstens 6 Plätze' : on.length ? 'Los geht’s' : 'Warte auf das andere Handy'}</button></div>`;
     } else {
       const L = net.lobby;
       const msg = net.note || (!net.up ? late ? 'Noch keine Verbindung. Falls das Café-WLAN blockt, wechsle auf mobile Daten.' : 'Verbindung wird aufgebaut …' : L && hostOn() ? '' : late ? 'Hier meldet sich niemand. Ist der Raum noch offen und stimmt der Code?' : 'Raum wird gesucht …');
@@ -2782,7 +2927,7 @@ function qrMatrix(text) {
   async function reveal(g, tok) {
     const me = selfIdx(g), order = g.hands.map((_, p) => p).sort((a, b) => (a === me) - (b === me));
     const rows = order.map(p => ({ p, cards: [...bestResult(g.hands[p]).S].sort((a, b) => a.pts - b.pts), sum: 0 }));
-    openLayer(`<div class="enth">${rows.map(r => `<div class="reihe" data-r="${r.p}"><div class="kopf"><span>${esc(nameOf(g, r.p))}</span><span class="tot">0</span></div><div class="kk">${r.cards.map(() => backHTML()).join('')}</div></div>`).join('')}</div><div class="actions"><span></span><button type="button" class="btn small ghost" data-act="skip-reveal">Überspringen</button></div>`, 'reveal', true);
+    openLayer(`<div class="enth${rows.length < 3 ? ' zwei' : ''}">${rows.map(r => `<div class="reihe" data-r="${r.p}"><div class="kopf"><span>${esc(nameOf(g, r.p))}</span><span class="tot">0</span></div><div class="kk">${r.cards.map(() => backHTML()).join('')}</div></div>`).join('')}</div><div class="actions"><span></span><button type="button" class="btn small ghost" data-act="skip-reveal">Überspringen</button></div>`, 'reveal', true);
     const alive = () => tok === ui.token && ui.g === g && ui.layer === 'reveal';
     await wait(700);
     for (let k = 0; k < HAND_SIZE; k++) {
@@ -2843,6 +2988,7 @@ function qrMatrix(text) {
     for (let j = 0; j < n; j++) pips += `<i class="pip${j < k ? ' on' : ''}${j === n - 1 ? ' end' : ''}"></i>`;
     const left = n - k;
     const rest = last ? `<b>Letzte Runde</b>, noch ${last} ${last === 1 ? 'Zug' : 'Züge'}` : `noch ${left}<span class="wide"> ${left === 1 ? 'Karte' : 'Karten'}</span> bis zum Ende`;
+    if (lese()) return `<span class="lbl"><span${left <= 2 && !last ? ' class="soon"' : ''}>${g.phase === 'end' ? 'Spielende' : last ? rest : `Noch ${left} ${left === 1 ? 'Karte' : 'Karten'} bis zum Ende`}</span></span>`;
     return `<div class="pips" role="img" aria-label="${k} von ${n} Karten in der Ablage">${pips}</div><span class="lbl">${g.phase === 'end' ? 'Spielende' : `<span><span class="slim">${k}/${n} · </span>Runde ${roundOf(g)}</span><span class="wide"> · </span><span${left <= 2 && !last ? ' class="soon"' : ''}>${rest}</span>`}</span>`;
   }
   function lastActHTML(p) {
@@ -2854,13 +3000,14 @@ function qrMatrix(text) {
       if (g.phase === 'discard') { const e = g.log[g.log.length - 1]; if (e && e.p === p) return e.a === 'deck' ? 'hat vom Stapel gezogen …' : `hat <span class="cn">${esc(CARD[e.c].name)}</span> genommen …`; }
       return 'ist am Zug …';
     }
-    const parts = []; let t = null;
+    let parts = [], t = null;
     for (let k = g.log.length - 1; k >= 0; k--) {
       const e = g.log[k]; if (e.p !== p || e.t == null) continue;
       if (t == null) t = e.t; if (e.t !== t) break;
       parts.unshift(e);
     }
     if (!parts.length) return '<span class="muted">wartet</span>';
+    if (lese() && parts.length > 1) parts = parts.filter(e => e.a !== 'deck'); // am Handy zählt, was genommen und abgelegt wurde
     return parts.map(e => e.a === 'fav' ? `rief <span class="cn">${FAVORS[e.f].of}</span>` : e.a === 'give' ? `gab <span class="cn">${esc(CARD[e.c].name)}</span>${isYou(g, e.q) ? ' dir' : ''}` : e.a === 'deck' ? 'zog vom Stapel' : e.a === 'take' ? `nahm <span class="cn">${esc(CARD[e.c].name)}</span>` : `legte <span class="cn">${esc(CARD[e.c].name)}</span> ab`).join(', ');
   }
   function oppHTML(p) {
@@ -2869,7 +3016,7 @@ function qrMatrix(text) {
     const an = g.phase === 'draft' ? !g.picks[p] : g.cur === p && g.phase !== 'end';
     return `<div class="opp${an ? ' active' : ''}${known ? ' hat' : ''}" data-opp="${p}">
       <span class="coin${hum ? ' human' : ''}">${esc(initial(pl.name))}</span>
-      <div style="min-width:0"><div class="nm">${esc(pl.name)}</div><div class="lv">${g.fav && g.fav[p].length ? `<span class="mini" title="Noch nicht eingesetzte Göttergunst">${g.fav[p].map(favImg).join('')}</span>` : hum ? 'Mensch' : 'KI · ' + LEVELS[pl.level][0]}<span class="backs" aria-label="${g.hands[p].length} Karten">${'<i></i>'.repeat(g.hands[p].length)}</span></div></div>
+      <div style="min-width:0"><div class="nm">${esc(pl.name)}</div><div class="lv">${g.fav && g.fav[p].length ? `<span class="mini" title="Noch nicht eingesetzte Göttergunst">${g.fav[p].map(favImg).join('')}</span>` : `<span class="stufe">${hum ? 'Mensch' : 'KI · ' + LEVELS[pl.level][0]}</span>`}<span class="backs" aria-label="${g.hands[p].length} Karten">${'<i></i>'.repeat(g.hands[p].length)}</span></div></div>
       <div class="act">${lastActHTML(p)}</div><button type="button" class="kbtn${known ? '' : ' none'}" data-act="known" data-p="${p}" aria-label="Bekannte Karten von ${esc(pl.name)}: ${g.known[p].length}">Bekannt ${g.known[p].length}</button>${known ? `<div class="known" title="Offen genommen oder getauscht, für alle sichtbar">${known}</div>` : ''}</div>`;
   }
   // In der letzten Runde kann die Ablage über das Limit hinauswachsen
@@ -2879,7 +3026,7 @@ function qrMatrix(text) {
     if (g.phase === 'draft') {
       if (ui.viewer == null) return '';
       const pack = g.packs[ui.viewer], got = g.picks[ui.viewer], hand = g.hands[ui.viewer], pick = canPick(), vals = pick && assistOn() ? pack.map(c => score([...hand, c])) : null, top = vals && Math.max(...vals);
-      return `<div class="discard pack${got ? ' fertig' : ''}" role="group" aria-label="Dein Päckchen">${Array.from({ length: PACK_SIZE }, (_, j) => pack[j] ? `<div class="slot" data-slot="${j}">${cardHTML(pack[j], { zone: 'pack', interactive: true, cls: got === pack[j] ? 'sel' : pick ? 'can' : '', badges: vals ? `<span class="badge b-delta zero${vals[j] === top && markBest() ? ' best' : ''}">${vals[j]}</span>` : '' })}</div>` : `<div class="slot leer" data-slot="${j}"></div>`).join('')}</div>`;
+      return `<div class="discard pack${got ? ' fertig' : ''}" role="group" aria-label="Dein Päckchen">${Array.from({ length: PACK_SIZE }, (_, j) => pack[j] ? `<div class="slot" data-slot="${j}">${cardHTML(pack[j], { tile: 'voll', zone: 'pack', interactive: true, cls: got === pack[j] ? 'sel' : pick ? 'can' : '', badges: vals ? `<span class="badge b-delta zero${vals[j] === top && markBest() ? ' best' : ''}">${vals[j]}</span>` : '' })}</div>` : lese() ? '' : `<div class="slot leer" data-slot="${j}"></div>`).join('')}</div>`;
     }
     const deltas = {}; let bestC = null, bestD = 0;
     if (assist) {
@@ -2891,9 +3038,10 @@ function qrMatrix(text) {
       const c = g.discard[j];
       if (c) {
         const badge = assist ? `<span class="badge b-delta${deltas[c] < 0 ? ' neg' : deltas[c] === 0 ? ' zero' : ''}${c === bestC && markBest() ? ' best' : ''}">${sgn(deltas[c])}</span>` : '';
-        slots += `<div class="slot" data-slot="${j}">${cardHTML(c, { zone: 'discard', interactive: true, cls: take ? 'can' : canDraw ? 'locked' : '', badges: badge })}</div>`;
-      } else slots += `<div class="slot${j === g.discard.length ? ' next' : ''}${j === g.cfg.endAt - 1 ? ' end' : ''}" data-slot="${j}">${j === g.cfg.endAt - 1 ? '' : j + 1}</div>`;
+        slots += `<div class="slot" data-slot="${j}">${cardHTML(c, { tile: 'kurz', zone: 'discard', interactive: true, cls: take ? 'can' : canDraw ? 'locked' : '', badges: badge })}</div>`;
+      } else if (!lese() || j === g.discard.length) slots += `<div class="slot${j === g.discard.length ? ' next' : ''}${j === g.cfg.endAt - 1 ? ' end' : ''}" data-slot="${j}">${j === g.cfg.endAt - 1 ? '' : j + 1}</div>`;
     }
+    if (lese()) return `<div class="deckbox"><div class="zieh${canDraw ? ' can' : ''}" id="deck" data-act="deck" role="button" tabindex="${canDraw ? 0 : -1}" aria-label="Nachziehstapel, ${g.deck.length} Karten${canDraw ? ', ziehen' : ''}"><svg viewBox="0 0 100 140" aria-hidden="true"><use href="#card-back"/></svg><span><b>Ziehen</b><small>${g.deck.length} im Stapel</small></span></div></div><div class="discard" role="group" aria-label="Ablage, ${g.discard.length} von ${g.cfg.endAt}">${slots}</div>`;
     const deck = backHTML({ cls: 'deck' + (canDraw ? ' can' : ''), attrs: ` id="deck" data-act="deck" role="button" tabindex="${canDraw ? 0 : -1}" aria-label="Nachziehstapel, ${g.deck.length} Karten${canDraw ? ', ziehen' : ''}"` });
     return `<div class="deckbox">${deck}<span class="cnt">${g.deck.length} im Stapel</span></div><div class="discard" role="group" aria-label="Ablage, ${g.discard.length} von ${g.cfg.endAt}">${slots}</div>`;
   }
@@ -2915,7 +3063,7 @@ function qrMatrix(text) {
       else if (net && net.pending) msg = '<span class="muted">Moment<span class="dots"></span></span>';
       else if (g.phase === 'look') msg = '<b>Athene wartet:</b> nimm eine der Karten.';
       else if (g.owe != null) msg = `<b>Gib ${esc(g.cfg.players[g.owe].name)} eine Karte zurück.</b>`;
-      else if (g.phase === 'draw' && !canTake()) msg = '<b>Zwist!</b> Diesmal darfst du nur vom Stapel ziehen.';
+      else if (g.phase === 'draw' && !canTake()) msg = '<b>Zwist!</b> <span class="lang">Diesmal darfst du nur vom Stapel ziehen.</span><span class="kurz">Du darfst nur vom Stapel ziehen.</span>';
       else if (g.phase === 'draw' && g.extra) msg = '<b>Du bist dran,</b> und danach gleich noch einmal.';
       else if (g.phase === 'draw') msg = `<b>${hotseat(g) ? esc(pl.name) + ', du bist dran:' : 'Du bist dran:'}</b> <span class="lang">Ziehe vom Stapel oder nimm eine Karte aus der Ablage.</span><span class="kurz">ziehen oder nehmen</span>`;
       else msg = `<b>Lege eine Karte ab.</b>${g.taken ? ` <span class="muted lang">${esc(CARD[g.taken].name)} bleibt diese Runde auf der Hand.</span>` : ''}`;
@@ -2933,7 +3081,7 @@ function qrMatrix(text) {
     const extra = g.phase === 'end' && ui.layer !== 'reveal' ? '<button type="button" class="btn small" data-act="result">Ergebnis</button>' : g.phase === 'look' && ui.viewer === g.cur ? '<button type="button" class="btn small" data-act="look">Karten ansehen</button>' : g.seen && ui.viewer === g.seen.p ? `<button type="button" class="btn small ghost" data-act="seen">Hand von ${esc(g.cfg.players[g.seen.q].name)}</button>` : '';
     const note = netNote();
     const aid = !turn || (canPick() && help === 'lern') || (g.phase === 'draw' && !g.discard.length && help === 'normal') ? '' : help === 'lern' ? '<button type="button" class="btn small ghost" data-act="tip">Tipp</button>'
-      : help === 'normal' ? `<button type="button" class="btn small ghost" data-act="peek" aria-pressed="${ui.peek === g.turn}">Vorschau ${ui.peek === g.turn ? 'aus' : 'an'}</button>` : '';
+      : help === 'normal' && !lese() ? `<button type="button" class="btn small ghost" data-act="peek" aria-pressed="${ui.peek === g.turn}">Vorschau ${ui.peek === g.turn ? 'aus' : 'an'}</button>` : '';
     return `<span class="msg">${msg}</span>${pill}${favs}${extra}${aid}${note ? `<span class="netz">${esc(note)}</span>` : ''}`;
   }
   function handHTML() {
@@ -2952,18 +3100,18 @@ function qrMatrix(text) {
     return {
       cls: 'hand', html: ids.map(id => {
         let badges = '', cls = '', base = null;
-        if (res) { const s = res.S.find(x => x.id === id); badges += ptsBadge(s); base = s.base; }
+        if (res) { const s = res.S.find(x => x.id === id); if (assistOn() || g.phase === 'end' || ui.tut) badges += ptsBadge(s); base = s.base; }
         if (opts && opts[id] != null) badges += `<span class="badge b-delta zero${opts[id] === opts._best && markBest() ? ' best' : ''}">${opts[id]}</span>`;
         if (mine && id === g.drawn && id !== g.taken) badges += '<span class="badge b-new" style="left:50%;right:auto;top:auto;bottom:-.55em;transform:translateX(-50%)">neu</span>';
         if (mine && id === g.taken) { badges += '<span class="badge b-lock">bleibt</span>'; cls = 'locked'; }
         else if (discarding) cls = 'can';
-        return cardHTML(id, { zone: 'hand', owner: v, interactive: true, cls, badges, base });
+        return cardHTML(id, { tile: 'voll', zone: 'hand', owner: v, interactive: true, cls, badges, base });
       }).join('') + (draft ? '<div class="frei"></div>'.repeat(HAND_SIZE - own.length) : '')
     };
   }
   function scoreListHTML(hand) {
     if (!hand) return '<p class="muted">Die Karten sind verdeckt.</p>';
-    if (!valuesOn()) return '<p class="muted">Hilfe „Experte“: Die Wertung siehst du nach der Partie.</p>';
+    if (!valuesOn()) return '<p class="muted">Hilfe „Ohne Punkte“: Die Wertung siehst du nach der Partie.</p>';
     if (ui.g.phase === 'draft' && !hand.length) return '<p class="muted">Hier wächst deine Wertung mit jeder gewählten Karte.</p>';
     if (hand.length !== HAND_SIZE && ui.g.phase !== 'draft') {
       if (!assistOn()) return '<p class="muted">Lege eine Karte ab, danach steht hier die Wertung.</p>';
@@ -3002,8 +3150,8 @@ function qrMatrix(text) {
     return `${g.cfg.players[o.winners[0]].name} gewinnt mit ${top} Punkten.`;
   }
   function knownHTML(p) {
-    const g = ui.g, cards = g.known[p].map(id => cardHTML(id, { zone: 'known', owner: p, interactive: true })).join('');
-    return `<h2>Bekannt von ${esc(g.cfg.players[p].name)}</h2><p class="muted">Zuletzt: ${lastActHTML(p)}</p>${cards ? `<p class="muted">Diese Karten wurden offen genommen oder getauscht.</p><div class="res-cards">${cards}</div>` : '<p>Noch keine Karte offen aus der Ablage genommen.</p>'}`;
+    const g = ui.g, cards = g.known[p].map(id => cardHTML(id, { tile: 'voll', zone: 'known', owner: p, interactive: true })).join('');
+    return `<h2>Bekannt von ${esc(g.cfg.players[p].name)}</h2><p class="muted">Zuletzt: ${lastActHTML(p)}</p>${cards ? `<p class="muted">Diese Karten wurden offen genommen oder getauscht.</p><div class="res-cards${lese() ? ' lk' : ''}">${cards}</div>` : '<p>Noch keine Karte offen aus der Ablage genommen.</p>'}`;
   }
   // Kurz erklärt, warum die Partie so ausging: für dich, am geteilten Gerät für die Siegerhand
   function whyHTML() {
@@ -3051,7 +3199,9 @@ function qrMatrix(text) {
     const g = ui.g, more = g.series && !g.series.done, txt = more ? 'Nächste Partie' : g.cfg.daily ? 'Gleiche Karten nochmal' : g.series ? 'Neue Serie' : 'Revanche';
     const wartet = net && g.me != null && net.ready === g.gid;
     const again = g.me != null && !net ? '<button type="button" class="btn" data-act="online">Neuer Raum</button>' : wartet ? `<button type="button" class="btn" disabled>Warte auf ${esc(listJoin(waitsFor()) || 'die anderen')} …</button>` : `<button type="button" class="btn" data-act="again">${txt}</button>`;
-    return `<div class="actions stick"><button type="button" class="btn ghost" data-act="home">Hauptmenü</button><span class="rowbtns">${g.me == null ? '<button type="button" class="btn ghost" data-act="setup">Anders besetzen</button>' : net ? `<button type="button" class="btn ghost" data-act="rufe" aria-label="Zuruf schicken">💬</button>${net.role === 'host' ? '<button type="button" class="btn ghost" data-act="lobby">Spiel ändern</button>' : ''}` : ''}${again}</span></div>`;
+    const ghost = (a, t) => `<button type="button" class="btn small ghost" data-act="${a}">${t}</button>`;
+    return `<div class="actions">${ghost('home', 'Hauptmenü')}${g.me == null ? ghost('setup', 'Anders besetzen') : net && net.role === 'host' ? ghost('lobby', 'Spiel ändern') : ''}</div>
+      <div class="actions stick">${net && g.me != null ? '<button type="button" class="btn ghost" data-act="rufe" aria-label="Zuruf schicken">💬</button>' : '<span></span>'}${again}</div>`;
   }
   function endHTML(still) {
     const g = ui.g, o = g.over;
@@ -3060,8 +3210,8 @@ function qrMatrix(text) {
     const rows = order.map((p, k) => {
       if (o.scores[p] !== prev) { place = k + 1; prev = o.scores[p]; }
       const r = bestResult(g.hands[p]), pl = g.cfg.players[p];
-      const cards = sortHand(g.hands[p]).map(id => { const s = r.S.find(x => x.id === id); return cardHTML(id, { zone: 'end', owner: p, interactive: true, badges: ptsBadge(s), base: s.base }); }).join('');
-      return `<div class="res${o.winners.includes(p) ? ' win' : ''}" style="${still ? 'animation:none' : `animation-delay:${k * 140}ms`}"><div class="res-head"><span class="place">${place}.</span><span class="coin${pl.kind === 'human' ? ' human' : ''}">${esc(initial(pl.name))}</span><span class="nm">${esc(nameOf(g, p))}${pl.kind === 'ai' ? ` <span class="muted" style="font-size:.85rem">KI · ${LEVELS[pl.level][0]}</span>` : ''}<br><span class="titel">${esc(handTitle(p))}</span></span><span class="tot">${o.scores[p]}</span></div><div class="res-cards">${cards}</div>${handNotes(r)}</div>`;
+      const cards = sortHand(g.hands[p]).map(id => { const s = r.S.find(x => x.id === id); return cardHTML(id, { tile: 'kurz', zone: 'end', owner: p, interactive: true, badges: ptsBadge(s), base: s.base }); }).join('');
+      return `<div class="res${o.winners.includes(p) ? ' win' : ''}" style="${still ? 'animation:none' : `animation-delay:${k * 140}ms`}"><div class="res-head"><span class="place">${place}.</span><span class="coin${pl.kind === 'human' ? ' human' : ''}">${esc(initial(pl.name))}</span><span class="nm">${esc(nameOf(g, p))}${pl.kind === 'ai' ? ` <span class="muted" style="font-size:.85rem">KI · ${LEVELS[pl.level][0]}</span>` : ''}<br><span class="titel">${esc(handTitle(p))}</span></span><span class="tot">${o.scores[p]}</span></div><div class="res-cards${lese() ? ' lk' : ''}">${cards}</div>${handNotes(r)}</div>`;
     }).join('');
     return `<p class="eyebrow">${o.reason === 'ablage' ? `Die ${g.cfg.endAt}. Karte liegt in der Ablage` : 'Rundenlimit erreicht'}</p><h2>${esc(endHeadline())}</h2>
       <p class="muted">Tippe auf eine Karte, um zu sehen, wie ihre Punkte zustande kommen.</p><div class="boxen">${seriesHTML()}${stakeHTML()}${duelHTML()}</div>${whyHTML()}<div class="results">${rows}</div>
@@ -3075,6 +3225,7 @@ function qrMatrix(text) {
       <div class="opt"><span class="lbl">Tempo der Computerzüge</span>${seg('speed', SPEEDS, s.speed)}</div>
       <div class="opt"><span class="lbl">Ton</span>${seg('sound', [['1', 'an'], ['0', 'aus']], s.sound ? '1' : '0')}</div>
       <div class="opt"><span class="lbl">Vibration<small>wenn du dran bist, nicht auf iPhones</small></span>${seg('vibe', [['1', 'an'], ['0', 'aus']], s.vibe ? '1' : '0')}</div></div>
+      ${lese() ? '<div class="rowbtns" style="margin:12px 0"><button type="button" class="btn small ghost" data-act="log">Chronik</button><button type="button" class="btn small ghost" data-act="lexicon">Kartenlexikon</button></div>' : ''}
       ${weg ? `<p class="hint">${esc(weg)} ist gerade nicht verbunden. <button type="button" class="btn small ghost" data-act="takeover">Computer springt ein</button></p>` : ''}
       <p class="muted" style="font-size:.92rem">${net ? isGuest() ? `Raum ${net.code}. Wenn du gehst, kannst du über das Hauptmenü zurückkommen.` : `Raum ${net.code}. Die Partie wird auf diesem Handy gespeichert; wenn du gehst, macht das andere Handy Pause.` : 'Die Partie wird automatisch gespeichert. Im Hauptmenü kannst du sie später fortsetzen.'}</p>
       <div class="actions"><button type="button" class="btn ghost" data-act="home">Hauptmenü</button><span class="rowbtns">${isGuest() ? '' : '<button type="button" class="btn ghost" data-act="restart">Neu mischen</button>'}<button type="button" class="btn" data-act="close">Weiterspielen</button></span></div>`;
@@ -3111,7 +3262,7 @@ function qrMatrix(text) {
       <h3>Tipps</h3><ul>
       <li>Alles, was du ablegst, liegt offen. Achte darauf, was du den anderen anbietest.</li>
       <li>Karten, die jemand aus der Ablage genommen hat, stehen unter dem Namen dieser Person. So siehst du, was gesammelt wird.</li>
-      <li>Im Menü wählst du die Hilfe: Einführung zeigt an jeder Karte, wie sich dein Handwert ändert, Standard erst auf Knopfdruck. Experte zeigt auch deinen Handwert erst am Ende.</li></ul>
+      <li>Im Menü wählst du die Hilfe: „Mit Tipps“ zeigt an jeder Karte, wie sich dein Handwert ändert, „Nur Summe“ erst auf Knopfdruck. „Ohne Punkte“ zeigt auch deinen Handwert erst am Ende, da rechnet ihr selbst.</li></ul>
       <p class="muted">Mechanik nach dem Vorbild von „Fantastische Reiche“; Kartenset „Griechische Mythologie“ v3 mit eigenen Karten und Werten.</p></div>`;
   }
 
@@ -3167,8 +3318,8 @@ function qrMatrix(text) {
     if (mode === 'push' && ui.layer && ui.layer !== 'curtain') { const sh = $('#layer .sheet'); ui.stack.push({ kind: ui.layer, args: ui.layerArgs, wide: ui.layerWide, scroll: sh ? sh.scrollTop : 0 }); }
     else if (mode === 'replace') ui.stack = [];
     if (!ui.layer) ui.prevFocus = document.activeElement;
-    L.innerHTML = `<div class="sheet${wide ? '' : ' narrow'}" role="dialog" aria-modal="true">${kind !== 'curtain' ? '<button type="button" class="ibtn x" data-act="close" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' : ''}${html}</div>`;
-    L.hidden = false; $('#app').inert = true; ui.layer = kind; ui.layerArgs = args; ui.layerWide = wide;
+    L.innerHTML = `<div class="sheet${wide ? '' : ' narrow'}" role="dialog" aria-modal="true">${kind !== 'curtain' && kind !== 'reveal' ? '<button type="button" class="ibtn x" data-act="close" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' : ''}${html}</div>`;
+    L.hidden = false; L.dataset.kind = kind; $('#app').inert = true; ui.layer = kind; ui.layerArgs = args; ui.layerWide = wide; fitNames('#layer');
     if (mode !== 'restore') { const f = L.querySelector('.sheet [data-act]:not([data-act=close])') || L.querySelector('.sheet button'); f && f.focus({ preventScroll: true }); }
   }
   function closeLayer(force) {
@@ -3188,18 +3339,21 @@ function qrMatrix(text) {
   function openDetail(id, zone, owner) { openLayer(detailHTML(id, zone, owner), 'detail', true, 'push', [id, zone, owner]); }
   function openBreakdown() {
     const g = ui.g; if (!g || ui.viewer == null) return;
-    openLayer(`<h2>${isYou(g, ui.viewer) ? 'Deine Wertung' : 'Wertung von ' + esc(g.cfg.players[ui.viewer].name)}</h2>${scoreListHTML(g.hands[ui.viewer])}`, 'score', false);
+    openLayer(`<h2>${isYou(g, ui.viewer) ? 'Deine Wertung' : 'Wertung von ' + esc(g.cfg.players[ui.viewer].name)}</h2>${scoreListHTML(g.hands[ui.viewer])}${lese() && store.data.settings.help === 'normal' && canAct('draw') && g.discard.length ? `<div class="actions"><span></span><button type="button" class="btn small ghost" data-act="peek">Vorschau für diesen Zug ${ui.peek === g.turn ? 'aus' : 'an'}</button></div>` : ''}`, 'score', false);
   }
   let toastT = 0;
   function toast(msg, ms = 2200) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 
   // ── Größen und Bewegung ──────────────────────────────────────────────────
+  const lese = () => innerWidth < 700 && !quer(); // Handy hochkant: Lesekarten statt Bildkarten
   const quer = () => matchMedia('(min-width:540px) and (max-width:1099px) and (max-height:480px)').matches; // Handy im Querformat, wie im CSS
   function sizeTable() {
     const tbl = $('#table'); if (!tbl || $('#scr-game').hidden) return;
     const W = innerWidth >= 1100 ? tbl.clientWidth - 340 : tbl.clientWidth, H = tbl.clientHeight;
     const narrow = W < 700 && !quer(), gap = narrow ? 6 : 10;
     const hw = Math.max(52, Math.floor(narrow ? Math.min(108, (W - 32 - 3 * gap) / 4, (H * (H < 620 ? .32 : .36) - gap) / (2 * 1.397)) : Math.min(150, (W - 32 - 7 * gap) / 8, H * .27 / 1.397)));
+    tbl.classList.toggle('lese', lese()); $('#mid').classList.toggle('wahl2', lese() && !!ui.g && ui.g.phase === 'draft');
+    if (lese()) return sizeLese(tbl);
     tbl.style.setProperty('--hw', hw + 'px'); tbl.style.setProperty('--hg', gap + 'px'); tbl.style.setProperty('--dg', gap + 'px');
     // Ablage: die Aufteilung mit den größten Karten nehmen, Stapel daneben oder darüber
     const n = ui.g ? slotCount(ui.g) : 10, mid = $('#mid'), mh = mid.clientHeight - 16, mw = mid.clientWidth - 32;
@@ -3215,6 +3369,21 @@ function qrMatrix(text) {
     mid.classList.toggle('above', best.above);
     tbl.style.setProperty('--dcols', best.cols);
     tbl.style.setProperty('--dw', dw + 'px');
+  }
+  // Die Hand bekommt so viel Höhe wie möglich, die Ablage zeigt nur Kopfzeilen; danach die größte Schrift wählen, bei der jeder Text ganz zu sehen ist
+  function sizeLese(tbl) {
+    const g = ui.g, h = s => $(s).offsetHeight, frei = tbl.clientHeight - h('.topbar') - h('#opps') - h('#status') - 20;
+    let td = 0, th;
+    if (g && g.phase === 'draft' && ui.viewer != null) { const z = Math.ceil(g.packs[ui.viewer].length / 2) + Math.ceil(g.hands[ui.viewer].length / 2); th = Math.min(118, Math.floor((frei - z * 5) / z)); }
+    else { const z = Math.max(2, Math.ceil((g ? Math.min(slotCount(g), g.discard.length + 1) + 1 : 6) / 3)); td = Math.max(30, Math.min(46, Math.floor(frei * .3 / z) - 5, Math.floor(frei * .076))); th = Math.min(132, Math.floor((frei - z * (td + 5) - 15) / 4)); }
+    tbl.style.setProperty('--td', td + 'px'); tbl.style.setProperty('--th', th + 'px');
+    const passt = e => e.scrollHeight <= e.clientHeight && e.scrollWidth <= e.clientWidth;
+    for (const t of $$('#scr-game .tile .tx')) for (let f = 17.5; f >= 10; f -= .5) { t.style.fontSize = f + 'px'; if (passt(t)) break; }
+    fitNames('#scr-game');
+  }
+  // Lange Namen so weit verkleinern, dass sie neben den Typ passen
+  function fitNames(wo) {
+    for (const b of $$(wo + ' .tile .tn b')) { b.style.fontSize = ''; b.parentElement.classList.remove('eng'); for (let f = 15; f >= 10 && b.scrollWidth > b.clientWidth; f -= .5) { b.style.fontSize = f + 'px'; if (f < 13) b.parentElement.classList.add('eng'); } }
   }
   function rects() { const m = new Map(); $$('#scr-game .card[data-cid]').forEach(el => m.set(el.dataset.cid, el.getBoundingClientRect())); return m; }
   function flipFrom(before, extra = {}) {
@@ -3316,6 +3485,7 @@ function qrMatrix(text) {
   document.addEventListener('error', e => {
     const img = e.target;
     if (img && img.tagName === 'IMG' && img.dataset.art && img.src.includes('bilder-klein/')) { noSmall.add(img.dataset.art); img.src = artSrc(img.dataset.art, true); return; }
+    if (img && img.tagName === 'IMG' && img.dataset.art && !noSmall.has(img.dataset.art)) { img.src = artSrc(img.dataset.art); return; } // ohne Netz fehlt nur das große
     if (img && img.tagName === 'IMG' && img.dataset.art) { broken.add(img.dataset.art); const b = img.parentElement; b.classList.remove('img'); b.innerHTML = emblem(img.dataset.art); }
   }, true);
   document.addEventListener('toggle', e => { if (e.target.id === 'fein') ui.fein = e.target.open; if (e.target.id === 'qrfold') ui.qrOpen = e.target.open; }, true);
@@ -3358,7 +3528,7 @@ function qrMatrix(text) {
       case 'tut': startTut(); break;
       case 'tut-play': closeLayer(true); ui.tut = null; ui.g = null; if (net) showOnline(); else openSetup(); break;
       case 'drop-save': store.data.save = null; store.save(); renderTitle(); break;
-      case 'peek': ui.peek = ui.peek === ui.g.turn ? 0 : ui.g.turn; render(); break;
+      case 'peek': ui.peek = ui.peek === ui.g.turn ? 0 : ui.g.turn; if (ui.layer === 'score') closeLayer(); render(); break;
       case 'tip': if (canAct('draw') || canAct('discard')) openLayer(`<p class="eyebrow">Tipp</p>${tipHTML()}<div class="actions"><span></span><button type="button" class="btn" data-act="close">Alles klar</button></div>`, 'tip', false); break;
       case 'online': closeLayer(true); if (ui.screen === 'game') goHome(); showOnline(); break;
       case 'host': case 'join': case 'share': case 'net-go': case 'takeover': netAct(k); break;
@@ -3419,6 +3589,7 @@ function qrMatrix(text) {
   }
   let resizeT = 0;
   addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { drawSky(); hideZoom(); if (ui.screen === 'game') render(); }, 120); });
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { if (ui.screen === 'game') sizeTable(); }); // erst mit der richtigen Schrift stimmen die Höhen
 
   // ── Start ────────────────────────────────────────────────────────────────
   function boot(data) {

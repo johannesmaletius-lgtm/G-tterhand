@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const code = html.slice(html.indexOf('/*RULES-START*/'), html.indexOf('/*RULES-END*/'));
-const R = new Function(code + ';return {CARDS,CARD,ALL_IDS,bestResult,score,newGame,drawCard,discardCard,checkState,aiDraw,aiDiscard,aiRnd,daySeed,lastTurns,roundOf,rngFrom,shuffle,FAVORS,favorBlock,useFavor,pickLook,pickCard,viewFor,checkView,aiPick,aiFavor,aiLook}')();
+const R = new Function(code + ';return {KURZ,CARDS,CARD,ALL_IDS,bestResult,score,newGame,drawCard,discardCard,checkState,aiDraw,aiDiscard,aiRnd,daySeed,lastTurns,roundOf,rngFrom,shuffle,FAVORS,favorBlock,useFavor,pickLook,pickCard,viewFor,checkView,aiPick,aiFavor,aiLook}')();
 const cfg = (n, o = {}) => ({ players: Array.from({ length: n }, (_, k) => ({ name: 'P' + k, kind: 'ai', level: o.level || 'normal' })), endAt: o.endAt || 10, fair: !!o.fair, ...(o.fav && { fav: true }), ...(o.draft && { draft: true }), ...(o.best && { best: o.best }) });
 const copy = x => JSON.parse(JSON.stringify(x));
 let n = 0; const test = (name, f) => { f(); n++; console.log('ok  ' + name); };
@@ -23,6 +23,15 @@ function play(g, check) {
   return turns;
 }
 
+test('Kurztexte nennen dieselben Zahlen, Typen und Karten wie die vollen Texte', () => {
+  const zahl = t => (t.replace(/\([^)]*\)/g, '').match(/[+−]\d+/g) || []).sort().join(), namen = R.CARDS.map(c => c.name.replace(/^Das |^Delphisches |^Ariadnes /, '')), typen = ['Olympier', 'Titan', 'Unterwelt', 'Held', 'Zauberin', 'Monster', 'Artefakt', 'Ort', 'Naturgewalt', 'Schicksal'];
+  const wort = (t, w) => new RegExp(`(^|[^A-Za-zÄÖÜäöüß])${w}([^a-zäöüß]|en|e|er|es|nen|$)`).test(t.replace(/\([^)]*\)/g, '').replace('Trojanischem', 'Trojanisches'));
+  assert.equal(Object.keys(R.KURZ).length, R.CARDS.length);
+  for (const c of R.CARDS) [c.bonus, c.penalty].forEach((voll, k) => {
+    const k0 = R.KURZ[c.id][k]; assert.equal(zahl(k0), zahl(voll), c.name); assert.equal(!k0, !voll, c.name); assert.ok(k0.length < 75, c.name);
+    for (const w of [...namen, ...typen]) if (wort(k0, w)) assert.ok(wort(voll, w), `${c.name}: „${w}“ steht nicht im vollen Text`);
+  });
+});
 // Erwartete Werte von Hand aus den Kartentexten berechnet
 test('Poseidon mit und ohne Meer', () => { assert.equal(pts(['poseidon', 'meer'], 'poseidon'), 40); assert.equal(pts(['poseidon', 'hydra'], 'poseidon'), 6); });
 test('Zeus annulliert Kronos', () => { const r = R.bestResult(['zeus', 'kronos', 'herakles']); assert.equal(r.S.find(s => s.id === 'kronos').pts, 0); assert.equal(r.total, 50); });
