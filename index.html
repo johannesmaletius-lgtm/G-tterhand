@@ -3352,14 +3352,15 @@ function qrMatrix(text) {
     if (next) next.focus({ preventScroll: true });
     else { sheet.tabIndex = -1; sheet.focus({ preventScroll: true }); }
   }
-  function labelLayer(sheet, kind) {
+  function labelLayer(sheet, kind, args) {
     const heading = sheet.querySelector('h2, h3, [role="heading"]');
     if (heading) {
       if (!heading.id) heading.id = 'dialog-title';
       sheet.setAttribute('aria-labelledby', heading.id);
     } else {
       const labels = { reveal: 'Aufdeckung der Hände', look: 'Weitblick der Athene', known: 'Bekannte Karten', end: 'Ergebnis der Partie', log: 'Chronik', menu: 'Spielmenü', curtain: 'Gerät weiterreichen' };
-      sheet.setAttribute('aria-label', labels[kind] || 'Spielinformationen');
+      const cardName = kind === 'detail' && args && Object.hasOwn(CARD, args[0]) ? CARD[args[0]].name : null;
+      sheet.setAttribute('aria-label', cardName || labels[kind] || 'Spielinformationen');
     }
   }
   // mode: 'replace' (Stapel leeren), 'push' (aktuelle Ebene merken), 'restore' (zurückkehren)
@@ -3371,7 +3372,7 @@ function qrMatrix(text) {
     if (!ui.layer) ui.prevFocus = document.activeElement;
     L.innerHTML = `<div class="sheet${wide ? '' : ' narrow'}" role="dialog" aria-modal="true">${kind !== 'curtain' && kind !== 'reveal' ? '<button type="button" class="ibtn x" data-act="close" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' : ''}${html}</div>`;
     L.hidden = false; L.dataset.kind = kind; $('#app').inert = true; ui.layer = kind; ui.layerArgs = args; ui.layerWide = wide; fitNames('#layer');
-    labelLayer(L.querySelector('.sheet'), kind);
+    labelLayer(L.querySelector('.sheet'), kind, args);
     if (mode !== 'restore') focusLayer();
   }
   function closeLayer(force) {
