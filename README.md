@@ -12,7 +12,7 @@ Ein Kartenspiel der griechischen Mythologie für 2 bis 6 Plätze: zusammen auf m
 
 Jede Person sieht nur ihre eigene Hand. Es geht mit bis zu sechs Plätzen, freie füllt der Computer. Fällt eine Verbindung aus, macht die Partie Pause und geht danach weiter; zur Not springt der Computer ein.
 
-**Verbindung:** Es gibt keinen eigenen Server und keine Anmeldung. Die Handys tauschen Nachrichten über öffentliche MQTT-Vermittler aus (`mqtt.eclipseprojects.io`, `broker.emqx.io`, `broker.hivemq.com`), über alle gleichzeitig, damit ein Ausfall nicht stört. Die Nachrichten sind mit einem Schlüssel aus dem Raumcode verschlüsselt (AES-GCM), die Vermittler sehen Zeitpunkt und Größe, aber keinen Inhalt. Das Handy mit dem Raum rechnet die Partie und schickt jedem Platz nur, was er sehen darf. Der Raumcode ist kurz: Er schützt vor Zufallsgästen, nicht vor einem gezielten Angriff.
+**Verbindung:** Es gibt keinen eigenen Server und keine Anmeldung. Die Handys tauschen Nachrichten über öffentliche MQTT-Vermittler aus (`mqtt.eclipseprojects.io`, `broker.emqx.io`, `broker.hivemq.com`, `test.mosquitto.org`), über alle gleichzeitig, damit ein Ausfall nicht stört. Nur der erste nutzt den Standardport 443; sperrt ein WLAN die übrigen Ports, helfen mobile Daten. Die Nachrichten sind mit einem Schlüssel aus dem Raumcode verschlüsselt (AES-GCM), die Vermittler sehen Zeitpunkt und Größe, aber keinen Inhalt. Das Handy mit dem Raum rechnet die Partie und schickt jedem Platz nur, was er sehen darf. Der Raumcode ist kurz: Er schützt vor Zufallsgästen, nicht vor einem gezielten Angriff.
 
 ## Spielarten und Hilfe
 

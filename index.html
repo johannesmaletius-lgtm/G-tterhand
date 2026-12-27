@@ -1902,7 +1902,7 @@ function buildDefs() {
    Schlüssel werden aus dem Raumcode abgeleitet, der Inhalt ist mit AES-GCM verschlüsselt.
    Nichts wird dort gespeichert.
    ═══════════════════════════════════════════════════════════════════════════ */
-const BROKERS = ['wss://mqtt.eclipseprojects.io/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const BROKERS = ['wss://mqtt.eclipseprojects.io/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // ohne I, O, 0 und 1
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(5))].map(b => CODE_ABC[b % 32]).join('');
 const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/0/g, 'O').replace(/O/g, 'Q').replace(/[1I]/g, 'L').slice(0, 5);
